@@ -1,0 +1,133 @@
+
+/* Hero Section */
+.hero {
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  padding: 60px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(15, 23, 42, 0.85),
+      rgba(15, 23, 42, 0.25)
+    ),
+    url('https://images.unsplash.com/photo-1497366754035-f200968a6e72')
+    center/cover no-repeat;
+}
+
+/* Hero Content */
+.hero-content {
+  max-width: 650px;
+  color: #ffffff;
+}
+
+.hero-content h1 {
+  font-size: 48px;
+  line-height: 1.2;
+  margin: 0 0 20px;
+  color: #ffffff;
+}
+
+.hero-content p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0 0 30px;
+  color: #f1f5f9;
+}
+
+/* Button */
+.hero-button {
+  display: inline-block;
+  padding: 13px 28px;
+  background-color: #2563eb;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.hero-button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .hero {
+    min-height: 400px;
+    padding: 30px 20px;
+  }
+
+  .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .hero-content p {
+    font-size: 16px;
+  }
+}
+
+
+
+
+
+/* Home Sections */
+.home-sections {
+  padding: 70px 60px;
+  text-align: center;
+}
+
+.home-sections h2 {
+  font-size: 32px;
+  margin-bottom: 40px;
+  color: #1e293b;
+}
+
+/* Cards Layout */
+.section-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+/* Individual Card */
+.section-card {
+  background-color: #ffffff;
+  padding: 35px 25px;
+  border-radius: 10px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+.section-card h3 {
+  font-size: 22px;
+  margin-bottom: 15px;
+  color: #2563eb;
+}
+
+.section-card p {
+  margin: 0 0 20px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.section-card a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.section-card a:hover {
+  text-decoration: underline;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .home-sections {
+    padding: 50px 20px;
+  }
+
+  .section-cards {
+    grid-template-columns: 1fr;
+  }
+}

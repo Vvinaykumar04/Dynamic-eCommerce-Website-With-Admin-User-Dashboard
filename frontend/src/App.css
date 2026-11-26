@@ -1,0 +1,20 @@
+
+/* Home Content */
+
+h1 {
+  margin: 50px 60px 15px;
+  font-size: 32px;
+}
+
+p {
+  margin-left: 60px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  h1, p {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}
