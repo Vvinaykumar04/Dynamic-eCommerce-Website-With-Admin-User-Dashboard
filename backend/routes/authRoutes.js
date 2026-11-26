@@ -11,6 +11,6 @@ router.post('/signup', signup);
 router.post('/login', login);
 
 // Gat Profile API
-router.get('/getPRofile', authMiddleware, getPRofile);
+router.get('/getPRofile', getPRofile);
 
 module.exports = router;

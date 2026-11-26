@@ -1,0 +1,333 @@
+
+/* =========================================
+   MAIN LOGIN LAYOUT
+========================================= */
+.login-page {
+  display: flex;
+  min-height: 85vh;
+  width: 100%;
+  background: #ffffff;
+}
+
+/* =========================================
+   LEFT IMAGE SECTION
+========================================= */
+.login-image-section {
+  width: 50%;
+  min-height: 700px;
+  position: relative;
+  background-image: url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85');
+  background-size: cover;
+  background-position: center;
+}
+
+.login-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75),
+    rgba(0, 0, 0, 0.1)
+  );
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 60px;
+  color: #ffffff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.login-image-overlay > span {
+  font-size: 22px;
+  letter-spacing: 6px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.login-image-overlay h1 {
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.3;
+  max-width: 500px;
+  margin: 0 0 20px;
+}
+
+.login-image-overlay p {
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 420px;
+  color: #eeeeee;
+  margin: 0 auto;
+}
+
+/* =========================================
+   RIGHT FORM SECTION
+========================================= */
+.login-form-section {
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 40px;
+  box-sizing: border-box;
+}
+
+.login-form-container {
+  width: 100%;
+  max-width: 450px;
+}
+
+/* =========================================
+   BACK TO HOME
+========================================= */
+.login-back-home {
+  display: inline-block;
+  text-decoration: none;
+  color: #777777;
+  font-size: 14px;
+  margin-bottom: 55px;
+  transition: color 0.3s ease;
+}
+
+.login-back-home:hover {
+  color: #b08d57;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+.login-heading {
+  margin-bottom: 40px;
+}
+
+.login-subtitle {
+  color: #b08d57;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.login-heading h2 {
+  font-size: 38px;
+  font-weight: 500;
+  color: #222222;
+  margin: 15px 0;
+}
+
+.login-heading p {
+  font-size: 15px;
+  color: #777777;
+  line-height: 1.7;
+}
+
+/* =========================================
+   FORM
+========================================= */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-field label {
+  font-size: 14px;
+  color: #333333;
+  font-weight: 500;
+}
+
+.login-field input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dddddd;
+  outline: none;
+  font-size: 14px;
+  color: #333333;
+  background: #ffffff;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.login-field input:focus {
+  border-color: #b08d57;
+}
+
+.login-field input::placeholder {
+  color: #aaaaaa;
+}
+
+/* =========================================
+   PASSWORD
+========================================= */
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 15px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #b08d57;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.password-toggle:hover {
+  color: #8a6b3f;
+}
+
+/* =========================================
+   FORGOT PASSWORD
+========================================= */
+.login-options {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10px;
+}
+
+.login-options a {
+  text-decoration: none;
+  color: #b08d57;
+  font-size: 13px;
+  transition: color 0.3s ease;
+}
+
+.login-options a:hover {
+  color: #8a6b3f;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+.login-submit-button {
+  width: 100%;
+  padding: 17px;
+  border: 1px solid #222222;
+  background: #222222;
+  color: #ffffff;
+  font-size: 13px;
+  letter-spacing: 2px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.login-submit-button:hover {
+  background: #b08d57;
+  border-color: #b08d57;
+}
+
+/* =========================================
+   SIGNUP
+========================================= */
+.login-signup-text {
+  text-align: center;
+  margin-top: 35px;
+  color: #777777;
+  font-size: 14px;
+}
+
+.login-signup-text a {
+  text-decoration: none;
+  color: #b08d57;
+  font-weight: 500;
+}
+
+.login-signup-text a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+@media (max-width: 992px) {
+  .login-image-section {
+    width: 45%;
+  }
+
+  .login-form-section {
+    width: 55%;
+    padding: 40px 30px;
+  }
+
+  .login-image-overlay {
+    padding: 35px;
+  }
+
+  .login-image-overlay h1 {
+    font-size: 36px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+@media (max-width: 768px) {
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-image-section {
+    width: 100%;
+    min-height: 350px;
+  }
+
+  .login-image-overlay {
+    padding: 30px;
+  }
+
+  .login-image-overlay h1 {
+    font-size: 32px;
+  }
+
+  .login-image-overlay p {
+    font-size: 14px;
+  }
+
+  .login-form-section {
+    width: 100%;
+    padding: 40px 25px 60px;
+  }
+
+  .login-back-home {
+    margin-bottom: 35px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+@media (max-width: 480px) {
+  .login-image-section {
+    min-height: 280px;
+  }
+
+  .login-image-overlay > span {
+    font-size: 18px;
+  }
+
+  .login-image-overlay h1 {
+    font-size: 27px;
+  }
+
+  .login-heading h2 {
+    font-size: 32px;
+  }
+}
