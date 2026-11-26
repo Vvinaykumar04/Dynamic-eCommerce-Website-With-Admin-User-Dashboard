@@ -62,7 +62,7 @@ const signup = async (req, res) => {
                 hashedPassword
             ];
 
-            db.quary(sql, values, (insertError, result) => {
+            db.query(sql, values, (insertError, result) => {
                 if(insertError) {
                     if (insertError.code === 'ER_DUP_ENTRY') {
                         return res.status(409).json({
@@ -75,17 +75,17 @@ const signup = async (req, res) => {
                             message: 'Failed to create account'
                         });
                     }
-
-                    return res.status(201).json({
-                        success: true,
-                        message: 'Signup sucessfully',
-                        user: {
-                            id: result.insertId,
-                            name: name.trim(),
-                            email: normalizedEmail
-                        }
-                    });
                 }
+
+                return res.status(201).json({
+                    success: true,
+                    message: 'Signup sucessfully',
+                    user: {
+                        id: result.insertId,
+                        name: name.trim(),
+                        email: normalizedEmail
+                    }
+                });
             });
         });
         
