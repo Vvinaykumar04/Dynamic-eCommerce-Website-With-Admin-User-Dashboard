@@ -1,17 +1,28 @@
+require('dotenv').config();
+
 
 const express = require('express');
 const corsMiddleware = require('./middleware/corsMiddleware');
 const validateContact = require('./validators/contactValidator');
+
 const productRoutes = require('./routes/productRoutes')
 const aboutRoutes = require('./routes/aboutRoutes');
+const authRoutes = require('./routes/authRoutes')
+
 const db = require('./config/db');
 const app = express();
+
 app.use(corsMiddleware);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const PORT = 5000;
 
+const PORT = process.env.PORT || 5000;
+const secret = process.env.JWT_SECRET;
+
+
+// Authentication Routes
+app.use('/api/auth', authRoutes);
 
 // Home Page API
 app.get('/api/home', (req, res) => {
