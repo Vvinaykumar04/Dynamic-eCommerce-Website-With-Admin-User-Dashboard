@@ -195,7 +195,7 @@ const login = async (req, res) => {
 
 
 
-// PRofile API
+// Profile API
 const getPRofile = (req, res) => {
     const userId = req.user.id;
 
@@ -221,8 +221,56 @@ const getPRofile = (req, res) => {
     });
 };
 
+// Logout API
+const logout = (req, res) => {
+
+    console.log('Logout controller started');
+
+    const authHeader = req.headers.authorization;
+    const token = authHeader.split(' ')[1];
+
+    console.log('Token received');
+
+    const decoded = jwt.decode(token);
+
+    console.log('Token decoded:', decoded);
+
+    const expiresAt = new Date(decoded.exp * 1000)
+        .toISOString()
+        .slice(0, 19)
+        .replace('T', ' ');
+
+    console.log('Expiry calculated:', expiresAt);
+
+    db.query(
+        'INSERT INTO token_blacklist (token, expires_at) VALUES (?, ?)',
+        [token, expiresAt],
+        (error, results) => {
+
+            console.log('Blacklist query callback executed');
+
+            if (error) {
+                console.error('Logout DB Error:', error);
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Failed to logout'
+                });
+            }
+
+            console.log('Token inserted successfully');
+
+            return res.status(200).json({
+                success: true,
+                message: 'Logout successful'
+            });
+        }
+    );
+};
+
 module.exports = {
     signup,
     login,
-    getPRofile
+    getPRofile,
+    logout
 };
