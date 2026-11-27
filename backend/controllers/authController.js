@@ -197,8 +197,24 @@ const login = async (req, res) => {
 
 // PRofile API
 const getPRofile = (req, res) => {
-    res.json({
-        message: 'Profile API working'
+    const userId = req.user.id;
+
+    db.quary('SELECT id, name, email FROM users where id = ?', [userId], (error, results) => {
+        if (error) {
+            return res.status(500).json({
+                success: false,
+                message: 'Database error'
+            });
+
+            if(results.length ===0) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'User not found'
+                });
+            }
+
+
+        }
     });
 };
 
