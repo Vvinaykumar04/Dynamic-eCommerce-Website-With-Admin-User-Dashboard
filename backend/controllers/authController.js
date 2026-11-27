@@ -199,7 +199,7 @@ const login = async (req, res) => {
 const getPRofile = (req, res) => {
     const userId = req.user.id;
 
-    db.quary('SELECT id, name, email FROM users where id = ?', [userId], (error, results) => {
+    db.query('SELECT id, name, email FROM users where id = ?', [userId], (error, results) => {
         if (error) {
             return res.status(500).json({
                 success: false,
@@ -212,9 +212,12 @@ const getPRofile = (req, res) => {
                     message: 'User not found'
                 });
             }
-
-
         }
+        return res.status(200).json({
+            success: true,
+            message: 'Profile fetched successfully',
+            user: results[0]
+        });
     });
 };
 
