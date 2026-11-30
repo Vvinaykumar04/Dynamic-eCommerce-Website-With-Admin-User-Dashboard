@@ -351,25 +351,7 @@ function Home() {
 
 
 
-      {/* Benefits */}
-      <section className="benefits-section">
-
-        <div className="benefit">
-          <h3>Timeless Design</h3>
-          <p>Styles that stay beautiful beyond seasons.</p>
-        </div>
-
-        <div className="benefit">
-          <h3>Quality Craftsmanship</h3>
-          <p>Thoughtfully designed for everyday elegance.</p>
-        </div>
-
-        <div className="benefit">
-          <h3>Made for You</h3>
-          <p>Discover pieces that express your individuality.</p>
-        </div>
-
-      </section>
+      
 
 
 

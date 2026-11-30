@@ -8,8 +8,10 @@ const validateContact = require('./validators/contactValidator');
 const productRoutes = require('./routes/productRoutes')
 const aboutRoutes = require('./routes/aboutRoutes');
 const authRoutes = require('./routes/authRoutes')
+const homeRoutes = require('./routes/homeRoutes')
 
 const db = require('./config/db');
+const { use } = require('react');
 const app = express();
 
 app.use(corsMiddleware);
@@ -25,57 +27,59 @@ const secret = process.env.JWT_SECRET;
 app.use('/api/auth', authRoutes);
 
 // Home Page API
-app.get('/api/home', (req, res) => {
+// app.get('/api/home', (req, res) => {
 
-    const contentSql = `
-        SELECT title, description
-        FROM home_content
-        LIMIT 1
-    `;
+//     const contentSql = `
+//         SELECT title, description
+//         FROM home_content
+//         LIMIT 1
+//     `;
 
-    const sectionsSql = `
-        SELECT id, title, description, link
-        FROM home_sections
-        ORDER BY sort_order ASC
-    `;
+//     const sectionsSql = `
+//         SELECT id, title, description, link
+//         FROM home_sections
+//         ORDER BY sort_order ASC
+//     `;
 
-    db.query(contentSql, (contentError, contentResults) => {
+//     db.query(contentSql, (contentError, contentResults) => {
 
-        if (contentError) {
-            console.error('Home Content Error:', contentError);
-            return res.status(500).json({
-                message: 'Failed to fetch home content'
-            });
-        }
+//         if (contentError) {
+//             console.error('Home Content Error:', contentError);
+//             return res.status(500).json({
+//                 message: 'Failed to fetch home content'
+//             });
+//         }
 
-        if (contentResults.length === 0) {
-            return res.status(404).json({
-                message: 'Home content not found'
-            });
-        }
+//         if (contentResults.length === 0) {
+//             return res.status(404).json({
+//                 message: 'Home content not found'
+//             });
+//         }
 
-        db.query(sectionsSql, (sectionsError, sectionsResults) => {
+//         db.query(sectionsSql, (sectionsError, sectionsResults) => {
 
-            if (sectionsError) {
-                console.error('Home Sections Error:', sectionsError);
-                return res.status(500).json({
-                    message: 'Failed to fetch home sections'
-                });
-            }
+//             if (sectionsError) {
+//                 console.error('Home Sections Error:', sectionsError);
+//                 return res.status(500).json({
+//                     message: 'Failed to fetch home sections'
+//                 });
+//             }
 
-            const homeData = {
-                title: contentResults[0].title,
-                description: contentResults[0].description,
-                sections: sectionsResults
-            };
+//             const homeData = {
+//                 title: contentResults[0].title,
+//                 description: contentResults[0].description,
+//                 sections: sectionsResults
+//             };
 
-            res.json(homeData);
+//             res.json(homeData);
 
-        });
+//         });
 
-    });
+//     });
 
-});
+// });
+
+app.use('/api/home', homeRoutes);
 
 
 // Get Products
