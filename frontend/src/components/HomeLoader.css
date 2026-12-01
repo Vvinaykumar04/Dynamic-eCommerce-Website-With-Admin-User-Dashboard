@@ -1,0 +1,50 @@
+
+.home-loader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    background: #f8f6f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.loader-logo {
+    font-size: 42px;
+    font-weight: 500;
+    letter-spacing: 10px;
+    color: #222;
+    margin: 0;
+}
+
+.loader-tagline {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #777;
+    margin-top: 8px;
+}
+
+.loader-spinner {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #ded8ce;
+    border-top: 2px solid #222;
+    border-radius: 50%;
+    animation: loaderSpin 0.8s linear infinite;
+    margin-top: 30px;
+}
+
+@keyframes loaderSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -14,7 +14,7 @@
    HERO BANNER
 ========================= */
 
-.hero {
+/* .hero {
   min-height: calc(100vh - 80px);
   min-height: calc(100svh - 80px);
   position: relative;
@@ -29,6 +29,26 @@
       rgba(15, 15, 15, 0.08)
     ),
     url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1920&q=90')
+    center 55% / cover no-repeat;
+  color: #fff;
+} */
+
+
+.hero {
+  min-height: calc(100vh - 80px);
+  min-height: calc(100svh - 80px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 80px 8%;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(15, 15, 15, 0.78),
+      rgba(15, 15, 15, 0.35),
+      rgba(15, 15, 15, 0.08)
+    ),
+    var(--hero-image)
     center 55% / cover no-repeat;
   color: #fff;
 }

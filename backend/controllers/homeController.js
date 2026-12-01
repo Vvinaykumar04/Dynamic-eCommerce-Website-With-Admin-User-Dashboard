@@ -16,11 +16,14 @@ const getHomeData = async (req, res) => {
             `,
 
             featuredProducts: `
-                SELECT *
-                FROM products
-                WHERE status = 'active'
-                AND is_featured = 1
-                ORDER BY id DESC
+                SELECT 
+                    p.*,
+                    c.name AS category_name
+                FROM products p
+                LEFT JOIN categories c ON p.category_id = c.id
+                WHERE p.status = 'active'
+                AND p.is_featured = 1
+                ORDER BY p.id DESC
             `,
 
             saleProducts: `

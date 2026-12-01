@@ -1,79 +1,43 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import HomeLoader from '../components/HomeLoader'
 import './Home.css'
 
 function Home() {
 
-  const products = [
-    {
-      id: 1,
-      name: 'Classic Leather Tote',
-      category: 'Everyday Collection',
-      price: 2499,
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 2,
-      name: 'Elegant Shoulder Bag',
-      category: 'Luxury Collection',
-      price: 3299,
-      image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 3,
-      name: 'Modern Crossbody',
-      category: 'Essentials Collection',
-      price: 1999,
-      image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 4,
-      name: 'Premium Handbag',
-      category: 'Signature Collection',
-      price: 3899,
-      image: 'https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=700&q=80'
-    }
-  ]
+  const [homeData, setHomeData] = useState(null)
+  const [loading, setLoading]   = useState(true)
+  const [error, setError]       = useState(null)
 
-  const saleProducts = [
-    {
-      id: 5,
-      name: 'Heritage Classic',
-      category: 'Classic Collection',
-      price: 4999,
-      salePrice: 3499,
-      discount: 30,
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 6,
-      name: 'Golden Heritage',
-      category: 'Luxury Collection',
-      price: 6999,
-      salePrice: 4899,
-      discount: 30,
-      image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 7,
-      name: 'Modern Chronograph',
-      category: 'Modern Collection',
-      price: 5999,
-      salePrice: 4199,
-      discount: 30,
-      image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80'
-    },
-    {
-      id: 8,
-      name: 'Midnight Edition',
-      category: 'Signature Collection',
-      price: 8999,
-      salePrice: 6299,
-      discount: 30,
-      image: 'https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=700&q=80'
+  useEffect(() => {
+
+    const fetchHomeData = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/home')
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch Home page data')
+        }
+
+        const result = await response.json()
+
+        setHomeData(result.data)
+
+      } catch (error) {
+        setError(error.message)
+      } finally {
+        setLoading(false)
+      }
     }
-  ]
+
+    fetchHomeData()
+
+  }, [])
+
+  const products = homeData?.featuredProducts || []
+
+  const saleProducts = homeData?.saleProducts || [];
 
   const [slide, setSlide] = useState(0)
 
@@ -87,35 +51,60 @@ function Home() {
     )
   }
 
+
+
+
+
+
+  // 8. Loading and error conditions
+  if (loading) {
+    return <HomeLoader />
+  }
+
+  if (error) {
+    return (
+      <div className="home-error">
+        <p>{error}</p>
+      </div>
+    )
+  }
+
   return (
     <main className="home-page">
 
       {/* Hero Banner */}
-      <section className="hero">
+      <section
+        className="hero"
+        style={{
+          '--hero-image': `url("${homeData.hero[0].image_url}")`
+        }}
+      >
         <div className="hero-overlay"></div>
 
         <div className="hero-content">
-          <span className="hero-tag">TIMELESS LUXURY</span>
+          <span className="hero-tag">
+            {homeData.hero[0].tag}
+          </span>
 
           <h1>
-            Carry Elegance.
-            <br />
-            Carry Your Style.
+            {homeData.hero[0].title}
           </h1>
 
           <p>
-            Discover beautifully crafted bags that complement
-            your style and accompany you through every moment.
+            {homeData.hero[0].description}
           </p>
 
-          <Link to="/products" className="hero-button">
-            SHOP COLLECTION
+          <Link
+            to={homeData.hero[0].button_link}
+            className="hero-button"
+          >
+            {homeData.hero[0].button_text}
           </Link>
         </div>
 
         <div className="hero-bottom-text">
-          <span>ÉLAN COLLECTION</span>
-          <span>TIMELESS. ELEGANT. YOU.</span>
+          <span>{homeData.hero[0].bottom_left_text}</span>
+          <span>{homeData.hero[0].bottom_right_text}</span>
         </div>
       </section>
 
@@ -132,23 +121,19 @@ function Home() {
         </div>
 
         <div className="featured-grid">
-
           {products.map((product) => (
             <div className="featured-card" key={product.id}>
-
               <div className="featured-image">
                 <img src={product.image} alt={product.name} />
               </div>
 
               <div className="featured-info">
-                <span>{product.category}</span>
+                <span>{product.category_name || 'Uncategorized'}</span>
                 <h3>{product.name}</h3>
-                <p>₹{product.price.toLocaleString('en-IN')}</p>
+                <p>₹{Number(product.price).toLocaleString('en-IN')}</p>
               </div>
-
             </div>
           ))}
-
         </div>
 
         <div className="collection-action">
@@ -222,7 +207,7 @@ function Home() {
 
                 <div className="sale-prices">
                   <span className="sale-price">
-                    ₹{product.salePrice.toLocaleString('en-IN')}
+                    ₹{product.discount_price.toLocaleString('en-IN')}
                   </span>
 
                   <span className="original-price">
