@@ -51,7 +51,22 @@ function Home() {
     )
   }
 
+ 
 
+  const calculateDiscount = (price, discountPrice) => {
+
+    const originalPrice = Number(price);
+    const salePrice = Number(discountPrice);
+
+    if (originalPrice <= 0 || salePrice <= 0) {
+      return 0;
+    }
+
+    return Math.round(
+      ((originalPrice - salePrice) / originalPrice) * 100
+    );
+
+  };
 
 
 
@@ -181,6 +196,7 @@ function Home() {
         <div className="sale-carousel">
 
           {saleProducts.map((product, index) => (
+            
 
             <div
               className={`sale-card ${index === slide ? 'active-sale' : ''}`}
@@ -192,8 +208,8 @@ function Home() {
                 <img src={product.image} alt={product.name} />
 
                 <span className="discount-badge">
-                  -{product.discount}%
-                </span>
+                -{calculateDiscount(product.price, product.discount_price)}%
+              </span>
 
               </div>
 
