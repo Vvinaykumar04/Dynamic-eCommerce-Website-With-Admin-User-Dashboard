@@ -7,8 +7,9 @@ import './Home.css'
 function Home() {
 
   const [homeData, setHomeData] = useState(null)
-  const [loading, setLoading]   = useState(true)
-  const [error, setError]       = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const benefits = homeData?.benefits || []
 
   useEffect(() => {
 
@@ -21,7 +22,6 @@ function Home() {
         }
 
         const result = await response.json()
-
         setHomeData(result.data)
 
       } catch (error) {
@@ -36,46 +36,52 @@ function Home() {
   }, [])
 
   const products = homeData?.featuredProducts || []
-
-  const saleProducts = homeData?.saleProducts || [];
+  const saleProducts = homeData?.saleProducts || []
+  const editorialCards = homeData?.editorialCards || []
 
   const [slide, setSlide] = useState(0)
 
+  // Carousel configuration
+  const visibleProducts = 4
+
+  const maxSlide = Math.max(
+    0,
+    saleProducts.length - visibleProducts
+  )
+
+  // Keep slide index valid if product count changes
+  useEffect(() => {
+    setSlide((prev) => Math.min(prev, maxSlide))
+  }, [maxSlide])
+
   const nextSlide = () => {
-    setSlide((prev) => (prev + 1) % saleProducts.length)
+    setSlide((prev) => Math.min(prev + 1, maxSlide))
   }
 
   const prevSlide = () => {
-    setSlide((prev) =>
-      (prev - 1 + saleProducts.length) % saleProducts.length
-    )
+    setSlide((prev) => Math.max(prev - 1, 0))
   }
-
- 
 
   const calculateDiscount = (price, discountPrice) => {
 
-    const originalPrice = Number(price);
-    const salePrice = Number(discountPrice);
+    const originalPrice = Number(price)
+    const salePrice = Number(discountPrice)
 
     if (originalPrice <= 0 || salePrice <= 0) {
-      return 0;
+      return 0
     }
 
     return Math.round(
       ((originalPrice - salePrice) / originalPrice) * 100
-    );
+    )
+  }
 
-  };
-
-
-
-
-  // 8. Loading and error conditions
+  // Loading condition
   if (loading) {
     return <HomeLoader />
   }
 
+  // Error condition
   if (error) {
     return (
       <div className="home-error">
@@ -94,9 +100,11 @@ function Home() {
           '--hero-image': `url("${homeData.hero[0].image_url}")`
         }}
       >
+
         <div className="hero-overlay"></div>
 
         <div className="hero-content">
+
           <span className="hero-tag">
             {homeData.hero[0].tag}
           </span>
@@ -115,12 +123,14 @@ function Home() {
           >
             {homeData.hero[0].button_text}
           </Link>
+
         </div>
 
         <div className="hero-bottom-text">
           <span>{homeData.hero[0].bottom_left_text}</span>
           <span>{homeData.hero[0].bottom_right_text}</span>
         </div>
+
       </section>
 
 
@@ -128,33 +138,55 @@ function Home() {
       <section className="featured-section">
 
         <div className="section-heading">
-          <span className="section-subtitle">CURATED FOR YOU</span>
+
+          <span className="section-subtitle">
+            CURATED FOR YOU
+          </span>
+
           <h2>Our Signature Collection</h2>
+
           <p>
             Timeless pieces designed to make every moment special.
           </p>
+
         </div>
 
         <div className="featured-grid">
+
           {products.map((product) => (
+
             <div className="featured-card" key={product.id}>
+
               <div className="featured-image">
                 <img src={product.image} alt={product.name} />
               </div>
 
               <div className="featured-info">
-                <span>{product.category_name || 'Uncategorized'}</span>
+
+                <span>
+                  {product.category_name || 'Uncategorized'}
+                </span>
+
                 <h3>{product.name}</h3>
-                <p>₹{Number(product.price).toLocaleString('en-IN')}</p>
+
+                <p>
+                  ₹{Number(product.price).toLocaleString('en-IN')}
+                </p>
+
               </div>
+
             </div>
+
           ))}
+
         </div>
 
         <div className="collection-action">
+
           <Link to="/products" className="outline-button">
             EXPLORE ALL PRODUCTS
           </Link>
+
         </div>
 
       </section>
@@ -166,17 +198,25 @@ function Home() {
         <div className="sale-header">
 
           <div className="section-heading sale-heading">
-            <span className="section-subtitle">LIMITED TIME OFFERS</span>
+
+            <span className="section-subtitle">
+              LIMITED TIME OFFERS
+            </span>
+
             <h2>Exclusive Deals</h2>
+
             <p>
               Exceptional styles. Exclusive prices.
             </p>
+
           </div>
 
           <div className="carousel-controls">
+
             <button
               type="button"
               onClick={prevSlide}
+              disabled={slide === 0}
               aria-label="Previous product"
             >
               &#8592;
@@ -185,148 +225,113 @@ function Home() {
             <button
               type="button"
               onClick={nextSlide}
+              disabled={slide === maxSlide}
               aria-label="Next product"
             >
               &#8594;
             </button>
+
           </div>
 
         </div>
 
         <div className="sale-carousel">
 
-          {saleProducts.map((product, index) => (
-            
+          <div
+            className="sale-track"
+            style={{
+              transform: `translateX(calc(${slide} * (-25% - 6.25px)))`
+            }}
+          >
 
-            <div
-              className={`sale-card ${index === slide ? 'active-sale' : ''}`}
-              key={product.id}
-            >
+            {saleProducts.map((product) => (
 
-              <div className="sale-image">
+              <div className="sale-card" key={product.id}>
 
-                <img src={product.image} alt={product.name} />
+                <div className="sale-image">
 
-                <span className="discount-badge">
-                -{calculateDiscount(product.price, product.discount_price)}%
-              </span>
+                  <img src={product.image} alt={product.name} />
 
-              </div>
-
-              <div className="sale-info">
-
-                <span className="sale-category">
-                  {product.category}
-                </span>
-
-                <h3>{product.name}</h3>
-
-                <div className="sale-prices">
-                  <span className="sale-price">
-                    ₹{product.discount_price.toLocaleString('en-IN')}
+                  <span className="discount-badge">
+                    -{calculateDiscount(
+                      product.price,
+                      product.discount_price
+                    )}%
                   </span>
 
-                  <span className="original-price">
-                    ₹{product.price.toLocaleString('en-IN')}
-                  </span>
+                </div>
+
+                <div className="sale-info">
+
+                  <h3>{product.name}</h3>
+
+                  <div className="sale-prices">
+
+                    <span className="sale-price">
+                      ₹{Number(product.discount_price).toLocaleString('en-IN')}
+                    </span>
+
+                    <span className="original-price">
+                      ₹{Number(product.price).toLocaleString('en-IN')}
+                    </span>
+
+                  </div>
+
                 </div>
 
               </div>
 
-            </div>
+            ))}
 
-          ))}
+          </div>
 
         </div>
 
         <div className="sale-action">
+
           <Link to="/products" className="outline-button">
             VIEW ALL OFFERS
           </Link>
+
         </div>
 
       </section>
 
 
+      {/* Editorial Section */}
+      <section className="editorial-section">
 
-
-  <section className="editorial-section">
-
-    <div className="editorial-grid">
-
-      <Link to="/products" className="editorial-card">
-        <img
-          src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85"
-          alt="Classic watch"
-        />
-        <div className="editorial-overlay">
-          <span>TIMELESS COLLECTION</span>
-          <h3>Classic Elegance</h3>
-          <p>EXPLORE COLLECTION ↗</p>
+        <div className="editorial-grid">          
+          
+          { editorialCards.map((card) => (
+            <Link to={card.button_link} className="editorial-card" key={card.id}>
+          
+              <img src={card.image_url} alt={card.title} />
+              
+              <div className="editorial-overlay">
+                <span>{card.tag}</span>
+                <h3>{card.title}</h3>
+                <p>{card.button_text} ↗</p>
+              </div>
+            </Link>
+          )) }
+          
         </div>
-      </Link>
 
-      <Link to="/products" className="editorial-card">
-        <img
-          src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=1000&q=85"
-          alt="Luxury watch"
-        />
-        <div className="editorial-overlay">
-          <span>NEW ARRIVALS</span>
-          <h3>Modern Sophistication</h3>
-          <p>DISCOVER MORE ↗</p>
-        </div>
-      </Link>
+      </section>
 
-      <Link to="/products" className="editorial-card">
-        <img
-          src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1000&q=85"
-          alt="Elegant wristwatch"
-        />
-        <div className="editorial-overlay">
-          <span>EVERYDAY LUXURY</span>
-          <h3>Made to Impress</h3>
-          <p>SHOP COLLECTION ↗</p>
-        </div>
-      </Link>
-
-      <Link to="/products" className="editorial-card">
-        <img
-          src="https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=1000&q=85"
-          alt="Premium watch"
-        />
-        <div className="editorial-overlay">
-          <span>EXCLUSIVE EDITION</span>
-          <h3>Luxury Redefined</h3>
-          <p>VIEW COLLECTION ↗</p>
-        </div>
-      </Link>
-
-    </div>
-
-  </section>
 
       {/* Benefits */}
       <section className="benefits-section">
 
-        <div className="benefit">
-          <h3>Timeless Design</h3>
-          <p>Styles that stay beautiful beyond seasons.</p>
-        </div>
-
-        <div className="benefit">
-          <h3>Quality Craftsmanship</h3>
-          <p>Thoughtfully designed for everyday elegance.</p>
-        </div>
-
-        <div className="benefit">
-          <h3>Made for You</h3>
-          <p>Discover pieces that express your individuality.</p>
-        </div>
+        {benefits.map((benefit) => (
+          <div className="benefit">
+            <h3>{benefit.title}</h3>
+            <p>{benefit.description}</p>
+          </div>
+        ))}       
 
       </section>
-
-
 
 
       {/* Brand Banner */}
@@ -349,14 +354,6 @@ function Home() {
         </div>
 
       </section>
-
-
-
-      
-
-
-
-      
 
     </main>
   )
