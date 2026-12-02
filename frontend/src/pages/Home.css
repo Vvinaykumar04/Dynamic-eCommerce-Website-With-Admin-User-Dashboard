@@ -385,7 +385,7 @@
       rgba(0, 0, 0, 0.55),
       rgba(0, 0, 0, 0.55)
     ),
-    url('https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=1920&q=90')
+    var(--brand-banner-image)
     center / cover no-repeat;
   color: #fff;
 }
@@ -886,4 +886,27 @@
     font-size: 28px;
   }
 
+}
+
+
+
+
+
+
+.featured-info p {
+    margin-left: 0px;
+}
+
+.sale-header p {
+  margin-left: 0px;
+}
+
+
+.editorial-overlay p {
+  margin-left: 0px;
+}
+
+.hero-content p,
+.hero-content h1 {
+  margin-left: 0;
 }

@@ -9,7 +9,7 @@ function Home() {
   const [homeData, setHomeData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const benefits = homeData?.benefits || []
+  
 
   useEffect(() => {
 
@@ -38,6 +38,8 @@ function Home() {
   const products = homeData?.featuredProducts || []
   const saleProducts = homeData?.saleProducts || []
   const editorialCards = homeData?.editorialCards || []
+  const benefits = homeData?.benefits || []
+  const storyBanner = homeData?.storyBanner?.[0] || null
 
   const [slide, setSlide] = useState(0)
 
@@ -335,25 +337,30 @@ function Home() {
 
 
       {/* Brand Banner */}
-      <section className="brand-banner">
+      {storyBanner && (
+        <section
+          className="brand-banner"
+          style={{
+            '--brand-banner-image': `url("${storyBanner.image_url}")`
+          }}
+        >
+          <div className="brand-banner-content">
 
-        <div className="brand-banner-content">
+            <span>{storyBanner.tag}</span>
 
-          <span>THE ART OF ELEGANCE</span>
+            <h2>{storyBanner.title}</h2>
 
-          <h2>
-            Style is not just what you wear.
-            <br />
-            It's how you carry it.
-          </h2>
+            <Link
+              to={storyBanner.button_link}
+              className="hero-button"
+            >
+              {storyBanner.button_text}
+            </Link>
 
-          <Link to="/about" className="hero-button">
-            DISCOVER OUR STORY
-          </Link>
+          </div>
+        </section>
+      )}
 
-        </div>
-
-      </section>
 
     </main>
   )
