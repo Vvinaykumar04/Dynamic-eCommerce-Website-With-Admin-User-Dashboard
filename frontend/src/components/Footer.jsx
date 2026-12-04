@@ -1,5 +1,11 @@
 
 import { Link } from 'react-router-dom'
+import {
+  FaInstagram,
+  FaFacebookF,
+  FaPinterestP,
+  FaWhatsapp
+} from 'react-icons/fa'
 import './Footer.css'
 
 function Footer() {
@@ -9,10 +15,12 @@ function Footer() {
       <div className="footer-content">
 
         <div className="footer-about">
-          <h2>MY WEBSITE</h2>
+          <h2>Errovin</h2>
           <p>
-            We provide professional solutions to help
-            your business grow.
+            Discover elegance in every detail. Explore our
+            exclusive collection of women's bags, crafted
+            to complement your style and make every moment
+            effortlessly fashionable.
           </p>
         </div>
 
@@ -20,7 +28,7 @@ function Footer() {
           <h3>Quick Links</h3>
           <Link to="/">Home</Link>
           <Link to="/about">About Us</Link>
-          <Link to="/services">Services</Link>
+          <Link to="/services">Collections</Link>
           <Link to="/contact">Contact Us</Link>
         </div>
 
@@ -28,12 +36,30 @@ function Footer() {
           <h3>Contact Information</h3>
           <p>Email: info@example.com</p>
           <p>Phone: +91 9876543210</p>
+
+          <div className="footer-social">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
+              <FaInstagram />
+            </a>
+
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+              <FaFacebookF />
+            </a>
+
+            <a href="https://www.pinterest.com/" target="_blank" rel="noreferrer" aria-label="Pinterest">
+              <FaPinterestP />
+            </a>
+
+            <a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+              <FaWhatsapp />
+            </a>
+          </div>
         </div>
 
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 MY WEBSITE. All Rights Reserved.</p>
+        <p>© 2026 ERROVIN. All Rights Reserved.</p>
       </div>
 
     </footer>

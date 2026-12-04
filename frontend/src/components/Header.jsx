@@ -8,7 +8,7 @@ function Header() {
 
       {/* Logo */}
       <Link to="/" className="site-logo">
-        <span className="logo-name">ÉLAN</span>
+        <span className="logo-name">Errovin</span>
         <span className="logo-tagline">TIMELESS STYLE</span>
       </Link>
 
@@ -17,14 +17,14 @@ function Header() {
         <Link to="/">Home</Link>
         <Link to="/about">About</Link>
         <Link to="/products">Collection</Link>
-        <Link to="/services">Services</Link>
+        {/* <Link to="/services">Services</Link> */}
         <Link to="/contact">Contact</Link>
       </nav>
 
       {/* Header Actions */}
-      <div className="header-actions">
+      {/* <div className="header-actions">
 
-        {/* Login */}
+        
         <Link to="/login" className="header-login">
           <svg
             viewBox="0 0 24 24"
@@ -43,7 +43,7 @@ function Header() {
           <span>Login</span>
         </Link>
 
-      </div>
+      </div>*/}
 
     </header>
   )

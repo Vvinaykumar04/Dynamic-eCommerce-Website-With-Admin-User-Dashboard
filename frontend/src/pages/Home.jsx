@@ -54,40 +54,80 @@ function Home() {
     fetchHomeData();
   }, []);
 
+
   // Product Data
   const products = homeData?.featuredProducts || [];
   const saleProducts = homeData?.saleProducts || [];
   const editorialCards = homeData?.editorialCards || [];
   const benefits = homeData?.benefits || [];
+
   const storyBanner = homeData?.storyBanner?.[0] || null;
   const hero = homeData?.hero?.[0] || null;
 
-  // Carousel Configuration
-  const visibleProducts = 4;
 
+  // =====================================
+  // RESPONSIVE CAROUSEL CONFIGURATION
+  // =====================================
+
+  const [visibleProducts, setVisibleProducts] = useState(
+    window.innerWidth <= 768 ? 2 : 4
+  );
+
+  // Detect Screen Size
+  useEffect(() => {
+    const handleResize = () => {
+      setVisibleProducts(
+        window.innerWidth <= 768 ? 2 : 4
+      );
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+
+  // Maximum Slide Calculation
   const maxSlide = Math.max(
     0,
     saleProducts.length - visibleProducts
   );
 
+
+  // Reset Slide When Screen Size Changes
   useEffect(() => {
     setSlide((prev) => Math.min(prev, maxSlide));
   }, [maxSlide]);
 
+
+  // Next Slide
   const nextSlide = () => {
     setSlide((prev) => Math.min(prev + 1, maxSlide));
   };
 
+
+  // Previous Slide
   const prevSlide = () => {
     setSlide((prev) => Math.max(prev - 1, 0));
   };
 
-  // Calculate Discount
+
+  // =====================================
+  // CALCULATE DISCOUNT
+  // =====================================
+
   const calculateDiscount = (price, discountPrice) => {
     const originalPrice = Number(price);
     const salePrice = Number(discountPrice);
 
-    if (originalPrice <= 0 || salePrice <= 0) {
+    if (
+      !Number.isFinite(originalPrice) ||
+      !Number.isFinite(salePrice) ||
+      originalPrice <= 0 ||
+      salePrice <= 0
+    ) {
       return 0;
     }
 
@@ -96,12 +136,20 @@ function Home() {
     );
   };
 
-  // Loading
+
+  // =====================================
+  // LOADING
+  // =====================================
+
   if (loading) {
     return <HomeLoader />;
   }
 
-  // Error
+
+  // =====================================
+  // ERROR
+  // =====================================
+
   if (error) {
     return (
       <div className="home-error">
@@ -110,7 +158,11 @@ function Home() {
     );
   }
 
-  // Empty Data
+
+  // =====================================
+  // EMPTY DATA
+  // =====================================
+
   if (!homeData) {
     return (
       <div className="home-error">
@@ -119,10 +171,19 @@ function Home() {
     );
   }
 
+
+  // =====================================
+  // MAIN JSX
+  // =====================================
+
   return (
     <main className="home-page">
 
-      {/* Hero Banner */}
+
+      {/* =====================================
+          HERO BANNER
+      ===================================== */}
+
       {hero && (
         <section
           className="hero"
@@ -130,6 +191,7 @@ function Home() {
             '--hero-image': `url("${hero.image_url}")`
           }}
         >
+
           <div className="hero-overlay"></div>
 
           <div className="hero-content">
@@ -155,10 +217,15 @@ function Home() {
             <span>{hero.bottom_left_text}</span>
             <span>{hero.bottom_right_text}</span>
           </div>
+
         </section>
       )}
 
-      {/* Featured Collection */}
+
+      {/* =====================================
+          FEATURED COLLECTION
+      ===================================== */}
+
       <section className="featured-section">
 
         <div className="section-heading">
@@ -175,17 +242,23 @@ function Home() {
 
         </div>
 
+
         <div className="featured-grid">
 
           {products.map((product) => (
 
-            <div className="featured-card" key={product.id}>
+            <div
+              className="featured-card"
+              key={product.id}
+            >
 
               <div className="featured-image">
+
                 <img
                   src={product.image}
                   alt={product.name}
                 />
+
               </div>
 
               <div className="featured-info">
@@ -208,9 +281,13 @@ function Home() {
 
         </div>
 
+
         <div className="collection-action">
 
-          <Link to="/products" className="outline-button">
+          <Link
+            to="/products"
+            className="outline-button"
+          >
             EXPLORE ALL PRODUCTS
           </Link>
 
@@ -218,7 +295,11 @@ function Home() {
 
       </section>
 
-      {/* Discount Carousel */}
+
+      {/* =====================================
+          EXCLUSIVE DEALS CAROUSEL
+      ===================================== */}
+
       <section className="sale-section">
 
         <div className="sale-header">
@@ -236,6 +317,9 @@ function Home() {
             </p>
 
           </div>
+
+
+          {/* Carousel Controls */}
 
           <div className="carousel-controls">
 
@@ -261,18 +345,26 @@ function Home() {
 
         </div>
 
+
+        {/* Carousel */}
+
         <div className="sale-carousel">
 
           <div
             className="sale-track"
             style={{
-              transform: `translateX(calc(${slide} * (-25% - 6.25px)))`
+              transform: `translateX(calc(${slide} * (-100% / ${visibleProducts} - ${
+                visibleProducts === 4 ? 6.25 : 6
+              }px)))`
             }}
           >
 
             {saleProducts.map((product) => (
 
-              <div className="sale-card" key={product.id}>
+              <div
+                className="sale-card"
+                key={product.id}
+              >
 
                 <div className="sale-image">
 
@@ -282,13 +374,16 @@ function Home() {
                   />
 
                   <span className="discount-badge">
+
                     -{calculateDiscount(
                       product.price,
                       product.discount_price
                     )}%
+
                   </span>
 
                 </div>
+
 
                 <div className="sale-info">
 
@@ -297,11 +392,19 @@ function Home() {
                   <div className="sale-prices">
 
                     <span className="sale-price">
-                      ₹{Number(product.discount_price).toLocaleString('en-IN')}
+
+                      ₹{Number(
+                        product.discount_price
+                      ).toLocaleString('en-IN')}
+
                     </span>
 
                     <span className="original-price">
-                      ₹{Number(product.price).toLocaleString('en-IN')}
+
+                      ₹{Number(
+                        product.price
+                      ).toLocaleString('en-IN')}
+
                     </span>
 
                   </div>
@@ -316,9 +419,13 @@ function Home() {
 
         </div>
 
+
         <div className="sale-action">
 
-          <Link to="/products" className="outline-button">
+          <Link
+            to="/products"
+            className="outline-button"
+          >
             VIEW ALL OFFERS
           </Link>
 
@@ -326,7 +433,11 @@ function Home() {
 
       </section>
 
-      {/* Editorial Section */}
+
+      {/* =====================================
+          EDITORIAL SECTION
+      ===================================== */}
+
       <section className="editorial-section">
 
         <div className="editorial-grid">
@@ -362,7 +473,11 @@ function Home() {
 
       </section>
 
-      {/* Benefits */}
+
+      {/* =====================================
+          BENEFITS SECTION
+      ===================================== */}
+
       <section className="benefits-section">
 
         {benefits.map((benefit, index) => (
@@ -382,7 +497,11 @@ function Home() {
 
       </section>
 
-      {/* Brand Banner */}
+
+      {/* =====================================
+          BRAND STORY BANNER
+      ===================================== */}
+
       {storyBanner && (
 
         <section
