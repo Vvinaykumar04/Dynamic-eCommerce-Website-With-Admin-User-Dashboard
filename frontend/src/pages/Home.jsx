@@ -1,141 +1,162 @@
 
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import API_URL from '../config/api';
-import HomeLoader from '../components/HomeLoader'
-import './Home.css'
+import HomeLoader from '../components/HomeLoader';
+import './Home.css';
 
 function Home() {
+  const [homeData, setHomeData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [homeData, setHomeData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  
+  const [slide, setSlide] = useState(0);
 
+  // Fetch Home Page Data
   useEffect(() => {
-
     const fetchHomeData = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/home`)
+        console.log('Home API URL:', API_URL);
+
+        const response = await fetch(`${API_URL}/api/home`);
+
+        console.log('Home API Status:', response.status);
+
+        const result = await response.json();
+
+        console.log('Home API Response:', result);
 
         if (!response.ok) {
-          throw new Error('Failed to fetch Home page data')
+          throw new Error(
+            result.message || 'Failed to fetch Home page data'
+          );
         }
 
-        const result = await response.json()
-        setHomeData(result.data)
+        if (result.success === false) {
+          throw new Error(
+            result.message || 'Failed to load Home page data'
+          );
+        }
+
+        // Support both { success, data } and direct data responses
+        const data = result.data ?? result;
+
+        setHomeData(data);
 
       } catch (error) {
-        setError(error.message)
+        console.error('Home API Error:', error);
+        setError(error.message || 'Unable to load Home page data');
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    fetchHomeData()
+    fetchHomeData();
+  }, []);
 
-  }, [])
+  // Product Data
+  const products = homeData?.featuredProducts || [];
+  const saleProducts = homeData?.saleProducts || [];
+  const editorialCards = homeData?.editorialCards || [];
+  const benefits = homeData?.benefits || [];
+  const storyBanner = homeData?.storyBanner?.[0] || null;
+  const hero = homeData?.hero?.[0] || null;
 
-  const products = homeData?.featuredProducts || []
-  const saleProducts = homeData?.saleProducts || []
-  const editorialCards = homeData?.editorialCards || []
-  const benefits = homeData?.benefits || []
-  const storyBanner = homeData?.storyBanner?.[0] || null
-
-  const [slide, setSlide] = useState(0)
-
-  // Carousel configuration
-  const visibleProducts = 4
+  // Carousel Configuration
+  const visibleProducts = 4;
 
   const maxSlide = Math.max(
     0,
     saleProducts.length - visibleProducts
-  )
+  );
 
-  // Keep slide index valid if product count changes
   useEffect(() => {
-    setSlide((prev) => Math.min(prev, maxSlide))
-  }, [maxSlide])
+    setSlide((prev) => Math.min(prev, maxSlide));
+  }, [maxSlide]);
 
   const nextSlide = () => {
-    setSlide((prev) => Math.min(prev + 1, maxSlide))
-  }
+    setSlide((prev) => Math.min(prev + 1, maxSlide));
+  };
 
   const prevSlide = () => {
-    setSlide((prev) => Math.max(prev - 1, 0))
-  }
+    setSlide((prev) => Math.max(prev - 1, 0));
+  };
 
+  // Calculate Discount
   const calculateDiscount = (price, discountPrice) => {
-
-    const originalPrice = Number(price)
-    const salePrice = Number(discountPrice)
+    const originalPrice = Number(price);
+    const salePrice = Number(discountPrice);
 
     if (originalPrice <= 0 || salePrice <= 0) {
-      return 0
+      return 0;
     }
 
     return Math.round(
       ((originalPrice - salePrice) / originalPrice) * 100
-    )
-  }
+    );
+  };
 
-  // Loading condition
+  // Loading
   if (loading) {
-    return <HomeLoader />
+    return <HomeLoader />;
   }
 
-  // Error condition
+  // Error
   if (error) {
     return (
       <div className="home-error">
         <p>{error}</p>
       </div>
-    )
+    );
+  }
+
+  // Empty Data
+  if (!homeData) {
+    return (
+      <div className="home-error">
+        <p>Home page data is not available.</p>
+      </div>
+    );
   }
 
   return (
     <main className="home-page">
 
       {/* Hero Banner */}
-      <section
-        className="hero"
-        style={{
-          '--hero-image': `url("${homeData.hero[0].image_url}")`
-        }}
-      >
+      {hero && (
+        <section
+          className="hero"
+          style={{
+            '--hero-image': `url("${hero.image_url}")`
+          }}
+        >
+          <div className="hero-overlay"></div>
 
-        <div className="hero-overlay"></div>
+          <div className="hero-content">
 
-        <div className="hero-content">
+            <span className="hero-tag">
+              {hero.tag}
+            </span>
 
-          <span className="hero-tag">
-            {homeData.hero[0].tag}
-          </span>
+            <h1>{hero.title}</h1>
 
-          <h1>
-            {homeData.hero[0].title}
-          </h1>
+            <p>{hero.description}</p>
 
-          <p>
-            {homeData.hero[0].description}
-          </p>
+            <Link
+              to={hero.button_link || '/products'}
+              className="hero-button"
+            >
+              {hero.button_text}
+            </Link>
 
-          <Link
-            to={homeData.hero[0].button_link}
-            className="hero-button"
-          >
-            {homeData.hero[0].button_text}
-          </Link>
+          </div>
 
-        </div>
-
-        <div className="hero-bottom-text">
-          <span>{homeData.hero[0].bottom_left_text}</span>
-          <span>{homeData.hero[0].bottom_right_text}</span>
-        </div>
-
-      </section>
-
+          <div className="hero-bottom-text">
+            <span>{hero.bottom_left_text}</span>
+            <span>{hero.bottom_right_text}</span>
+          </div>
+        </section>
+      )}
 
       {/* Featured Collection */}
       <section className="featured-section">
@@ -161,7 +182,10 @@ function Home() {
             <div className="featured-card" key={product.id}>
 
               <div className="featured-image">
-                <img src={product.image} alt={product.name} />
+                <img
+                  src={product.image}
+                  alt={product.name}
+                />
               </div>
 
               <div className="featured-info">
@@ -193,7 +217,6 @@ function Home() {
         </div>
 
       </section>
-
 
       {/* Discount Carousel */}
       <section className="sale-section">
@@ -253,7 +276,10 @@ function Home() {
 
                 <div className="sale-image">
 
-                  <img src={product.image} alt={product.name} />
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                  />
 
                   <span className="discount-badge">
                     -{calculateDiscount(
@@ -300,51 +326,72 @@ function Home() {
 
       </section>
 
-
       {/* Editorial Section */}
       <section className="editorial-section">
 
-        <div className="editorial-grid">          
-          
-          { editorialCards.map((card) => (
-            <Link to={card.button_link} className="editorial-card" key={card.id}>
-          
-              <img src={card.image_url} alt={card.title} />
-              
+        <div className="editorial-grid">
+
+          {editorialCards.map((card) => (
+
+            <Link
+              to={card.button_link || '/products'}
+              className="editorial-card"
+              key={card.id}
+            >
+
+              <img
+                src={card.image_url}
+                alt={card.title}
+              />
+
               <div className="editorial-overlay">
+
                 <span>{card.tag}</span>
+
                 <h3>{card.title}</h3>
+
                 <p>{card.button_text} ↗</p>
+
               </div>
+
             </Link>
-          )) }
-          
+
+          ))}
+
         </div>
 
       </section>
 
-
       {/* Benefits */}
       <section className="benefits-section">
 
-        {benefits.map((benefit) => (
-          <div className="benefit">
+        {benefits.map((benefit, index) => (
+
+          <div
+            className="benefit"
+            key={benefit.id ?? index}
+          >
+
             <h3>{benefit.title}</h3>
+
             <p>{benefit.description}</p>
+
           </div>
-        ))}       
+
+        ))}
 
       </section>
 
-
       {/* Brand Banner */}
       {storyBanner && (
+
         <section
           className="brand-banner"
           style={{
             '--brand-banner-image': `url("${storyBanner.image_url}")`
           }}
         >
+
           <div className="brand-banner-content">
 
             <span>{storyBanner.tag}</span>
@@ -352,19 +399,20 @@ function Home() {
             <h2>{storyBanner.title}</h2>
 
             <Link
-              to={storyBanner.button_link}
+              to={storyBanner.button_link || '/products'}
               className="hero-button"
             >
               {storyBanner.button_text}
             </Link>
 
           </div>
+
         </section>
+
       )}
 
-
     </main>
-  )
+  );
 }
 
-export default Home
+export default Home;
