@@ -1,47 +1,49 @@
+
 const { db } = require('../config/db');
 
-const getAboutContent = (req, res) => {
-    const contentSql = `
-        SELECT *
-        FROM about_content
-        ORDER BY id DESC
-        LIMIT 1
-    `;
+// Get About Page Content
+const getAboutContent = async (req, res) => {
+    try {
 
-    const sectionsSql = `
-        SELECT *
-        FROM about_sections
-        WHERE status = 'active'
-        ORDER BY sort_order ASC
-    `;
+        const contentSql = `
+            SELECT *
+            FROM about_content
+            ORDER BY id DESC
+            LIMIT 1
+        `;
 
-    db.query(contentSql, (contentError, contentResults) => {
-        if (contentError) {
-            console.error('About Content Error:', contentError);
+        const sectionsSql = `
+            SELECT *
+            FROM about_sections
+            WHERE status = 'active'
+            ORDER BY sort_order ASC
+        `;
 
-            return res.status(500).json({
-                success: false,
-                message: 'Failed to fetch About content'
-            });
-        }
+        // Execute both queries in parallel
+        const [contentResult, sectionsResult] = await Promise.all([
+            db.query(contentSql),
+            db.query(sectionsSql)
+        ]);
 
-        db.query(sectionsSql, (sectionsError, sectionsResults) => {
-            if (sectionsError) {
-                console.error('About Sections Error:', sectionsError);
+        const [contentResults] = contentResult;
+        const [sectionsResults] = sectionsResult;
 
-                return res.status(500).json({
-                    success: false,
-                    message: 'Failed to fetch About sections'
-                });
-            }
-
-            return res.status(200).json({
-                success: true,
-                content: contentResults[0] || null,
-                sections: sectionsResults
-            });
+        return res.status(200).json({
+            success: true,
+            content: contentResults[0] || null,
+            sections: sectionsResults
         });
-    });
+
+    } catch (error) {
+
+        console.error('About Page Error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to fetch About content'
+        });
+
+    }
 };
 
 module.exports = { getAboutContent };
