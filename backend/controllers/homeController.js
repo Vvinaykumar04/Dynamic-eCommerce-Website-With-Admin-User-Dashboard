@@ -1,9 +1,8 @@
-const { db } = require('../config/db');
 
+const { db } = require('../config/db');
 
 // Get Home Page Data
 const getHomeData = async (req, res) => {
-
     try {
 
         const queries = {
@@ -16,7 +15,7 @@ const getHomeData = async (req, res) => {
             `,
 
             featuredProducts: `
-                SELECT 
+                SELECT
                     p.*,
                     c.name AS category_name
                 FROM products p
@@ -56,46 +55,29 @@ const getHomeData = async (req, res) => {
                 WHERE is_active = 1
                 LIMIT 1
             `
-
         };
-
 
         const queryNames = Object.keys(queries);
 
-
+        // Execute all queries using mysql2/promise
         const queryResults = await Promise.all(
-            queryNames.map((key) => {
-
-                return new Promise((resolve, reject) => {
-
-                    db.query(queries[key], (error, results) => {
-
-                        if (error) {
-                            return reject(error);
-                        }
-
-                        resolve(results);
-
-                    });
-
-                });
-
+            queryNames.map(async (key) => {
+                const [rows] = await db.query(queries[key]);
+                return rows;
             })
         );
 
-
+        // Prepare Home Page Data
         const homeData = {};
 
         queryNames.forEach((key, index) => {
             homeData[key] = queryResults[index];
         });
 
-
         return res.status(200).json({
             success: true,
             data: homeData
         });
-
 
     } catch (error) {
 
@@ -103,13 +85,13 @@ const getHomeData = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: 'Failed to fetch home page data'
+            message: 'Failed to fetch home page data',
+            error: process.env.NODE_ENV === 'production'
+                ? undefined
+                : error.message
         });
-
     }
-
 };
-
 
 module.exports = {
     getHomeData
