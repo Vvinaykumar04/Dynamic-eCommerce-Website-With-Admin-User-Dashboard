@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from 'react';
 import API_URL from '../config/api';
+import HomeLoader from '../components/HomeLoader';
 import './Products.css';
 
 function Products() {
@@ -20,8 +20,12 @@ function Products() {
             });
     }, []);
 
+    // if (loading) {
+    //     return <h2>Loading Products...</h2>;
+    // }
+
     if (loading) {
-        return <h2>Loading Products...</h2>;
+        return <HomeLoader />;
     }
 
     return (

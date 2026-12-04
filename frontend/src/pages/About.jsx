@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from 'react'
 import API_URL from '../config/api';
+import HomeLoader from '../components/HomeLoader';
 import './About.css'
 
 function About() {
@@ -37,7 +37,7 @@ function About() {
     }, []);
 
     if (loading) {
-        return <h2>Loading About Page...</h2>;
+        return <HomeLoader />;
     }
 
     if (error) {

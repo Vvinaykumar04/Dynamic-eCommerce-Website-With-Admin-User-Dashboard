@@ -34,8 +34,8 @@ function Footer() {
 
         <div className="footer-contact">
           <h3>Contact Information</h3>
-          <p>Email: info@example.com</p>
-          <p>Phone: +91 9876543210</p>
+          <p>Email: errovin@gmail.com</p>
+          <p>Phone: +91 9525401610</p>
 
           <div className="footer-social">
             <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">

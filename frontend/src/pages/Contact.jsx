@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { validateContactForm } from '../validators/contactValidator'
+import HomeLoader from '../components/HomeLoader';
 import API_URL from '../config/api';
 import './Contact.css'
 
@@ -107,7 +108,7 @@ function Contact() {
   }
 
   if (!contactData) {
-    return <p>Loading contact information...</p>
+    return <HomeLoader />;
   }
 
   return (
