@@ -15,7 +15,7 @@ function Home() {
 
     const fetchHomeData = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/home')
+        const response = await fetch(`${API_URL}/api/home`)
 
         if (!response.ok) {
           throw new Error('Failed to fetch Home page data')

@@ -48,7 +48,7 @@ function Contact() {
 
     try {
       setSubmitting(true)
-      const response = await fetch('http://localhost:5000/api/contactMessage', {
+      const response = await fetch(`${API_URL}/api/contactMessage`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -85,7 +85,7 @@ function Contact() {
   const [error, setError]       = useState(null)
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/contact')
+    fetch(`${API_URL}/api/contact`)
     .then((response) => {
       if (!response.ok) {
         throw new Error('Something went wrong!')

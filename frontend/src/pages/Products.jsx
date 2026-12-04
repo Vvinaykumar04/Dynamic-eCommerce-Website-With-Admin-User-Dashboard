@@ -7,7 +7,7 @@ function Products() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('http://localhost:5000/api/products')
+        fetch(`${API_URL}/api/products`)
             .then(response => response.json())
             .then(data => {
                 setProducts(data.products);

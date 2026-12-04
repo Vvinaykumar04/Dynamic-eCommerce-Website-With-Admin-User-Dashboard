@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react'
+import API_URL from '../config/api';
 import './About.css'
 
 function About() {
@@ -12,7 +13,7 @@ function About() {
 
 
     useEffect( () => {
-        fetch('http://localhost:5000/api/about')
+        fetch(`${API_URL}/api/about`)
         .then( response => {
             if (!response.ok ) {
                 throw new Error('Failed to fetch About content');
