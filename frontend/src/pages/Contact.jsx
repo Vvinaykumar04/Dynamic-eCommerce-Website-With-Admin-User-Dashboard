@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { validateContactForm } from '../validators/contactValidator'
+import API_URL from '../config/api';
 import './Contact.css'
 
 function Contact() {

@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import API_URL from '../config/api';
 import HomeLoader from '../components/HomeLoader'
 import './Home.css'
 
