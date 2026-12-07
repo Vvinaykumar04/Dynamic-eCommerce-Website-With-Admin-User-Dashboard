@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 03, 2026 at 12:24 PM
+-- Generation Time: Dec 07, 2026 at 12:49 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -362,6 +362,63 @@ INSERT INTO `products` (`id`, `category_id`, `name`, `slug`, `description`, `ima
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `product_images`
+--
+
+CREATE TABLE `product_images` (
+  `id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `image` varchar(500) NOT NULL,
+  `is_primary` tinyint(1) DEFAULT 0,
+  `sort_order` int(11) DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `product_images`
+--
+
+INSERT INTO `product_images` (`id`, `product_id`, `image`, `is_primary`, `sort_order`, `created_at`) VALUES
+(1, 1, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(2, 1, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(3, 1, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(4, 1, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(5, 1, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(6, 1, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48'),
+(7, 2, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(8, 2, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(9, 2, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(10, 2, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(11, 2, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(12, 2, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48'),
+(13, 3, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(14, 3, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(15, 3, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(16, 3, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(17, 3, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(18, 3, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48'),
+(19, 4, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(20, 4, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(21, 4, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(22, 4, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(23, 4, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(24, 4, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48'),
+(25, 5, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(26, 5, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(27, 5, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(28, 5, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(29, 5, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(30, 5, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48'),
+(31, 6, 'https://placehold.co/600x400?text=Tote+Bag', 1, 1, '2026-12-07 10:13:48'),
+(32, 6, 'https://placehold.co/600x400?text=Tote+Bag', 0, 2, '2026-12-07 10:13:48'),
+(33, 6, 'https://placehold.co/600x400?text=Tote+Bag', 0, 3, '2026-12-07 10:13:48'),
+(34, 6, 'https://placehold.co/600x400?text=Tote+Bag', 0, 4, '2026-12-07 10:13:48'),
+(35, 6, 'https://placehold.co/600x400?text=Tote+Bag', 0, 5, '2026-12-07 10:13:48'),
+(36, 6, 'https://placehold.co/600x400?text=Tote+Bag', 0, 6, '2026-12-07 10:13:48');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `token_blacklist`
 --
 
@@ -488,6 +545,13 @@ ALTER TABLE `products`
   ADD KEY `fk_products_category` (`category_id`);
 
 --
+-- Indexes for table `product_images`
+--
+ALTER TABLE `product_images`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_product_id` (`product_id`);
+
+--
 -- Indexes for table `token_blacklist`
 --
 ALTER TABLE `token_blacklist`
@@ -585,6 +649,12 @@ ALTER TABLE `products`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
+-- AUTO_INCREMENT for table `product_images`
+--
+ALTER TABLE `product_images`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+
+--
 -- AUTO_INCREMENT for table `token_blacklist`
 --
 ALTER TABLE `token_blacklist`
@@ -605,6 +675,12 @@ ALTER TABLE `users`
 --
 ALTER TABLE `products`
   ADD CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`);
+
+--
+-- Constraints for table `product_images`
+--
+ALTER TABLE `product_images`
+  ADD CONSTRAINT `fk_product_images_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

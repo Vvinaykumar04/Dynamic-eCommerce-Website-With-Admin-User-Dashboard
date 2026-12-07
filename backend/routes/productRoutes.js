@@ -2,9 +2,12 @@
 const express = require('express')
 const router = express.Router()
 
-const { getProducts } = require('../controllers/productController')
+const { getProducts, getProductById } = require('../controllers/productController')
 
-// GET All Products
+// Get All Products
 router.get('/', getProducts)
+
+// Get product by ID
+router.get('/:id', getProductById)
 
 module.exports = router

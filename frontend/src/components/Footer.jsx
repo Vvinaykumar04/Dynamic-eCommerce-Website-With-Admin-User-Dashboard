@@ -34,7 +34,7 @@ function Footer() {
 
         <div className="footer-contact">
           <h3>Contact Information</h3>
-          <p>Email: errovin@gmail.com</p>
+          <p>Email: dummy@gmail.com</p>
           <p>Phone: +91 9525401610</p>
 
           <div className="footer-social">
