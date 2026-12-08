@@ -9,11 +9,11 @@
   box-sizing: border-box;
 }
 
-/* Footer Content */
+/* Footer Content - 4 Columns */
 
 .footer-content {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
   gap: 40px;
   padding-bottom: 35px;
 }
@@ -29,6 +29,7 @@
 
 .footer-about p {
   max-width: 380px;
+  margin-left: 0;
   color: #cbd5e1;
   line-height: 1.8;
   font-size: 15px;
@@ -42,7 +43,7 @@
   color: #ffffff;
 }
 
-/* Quick Links */
+/* Quick Links & Policy */
 
 .footer-links {
   display: flex;
@@ -87,14 +88,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   border: 1px solid #64748b;
   border-radius: 50%;
-
   color: #ffffff;
   font-size: 17px;
   text-decoration: none;
-
   transition: all 0.3s ease;
 }
 
@@ -104,9 +102,7 @@
   background-color: #e8b4b8;
   border-color: #e8b4b8;
   color: #0f172a;
-
   transform: translateY(-5px);
-
   box-shadow: 0 5px 15px rgba(232, 180, 184, 0.3);
 }
 
@@ -132,7 +128,7 @@
   }
 
   .footer-content {
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 35px;
   }
 }
@@ -187,8 +183,3 @@
     font-size: 12px;
   }
 }
-
-
-.footer-about p {
-    margin-left: 0px;
-  }

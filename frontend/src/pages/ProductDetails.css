@@ -160,6 +160,12 @@
     margin-bottom: 10px;
 }
 
+.green-tick {
+    color: #16a34a;
+    font-weight: 700;
+    margin-right: 5px;
+}
+
 /* =====================================
    PRODUCT RATING
 ===================================== */
@@ -215,6 +221,10 @@
     font-size: 13px;
     font-weight: 600;
     color: #71856b;
+}
+
+.discount-badge {
+    color: #e53935;
 }
 
 /* =====================================
@@ -534,4 +544,168 @@
     .main-product-image {
         cursor: default;
     }
+}
+
+
+
+
+
+
+/* =====================================
+   PRODUCT ATTRIBUTES
+===================================== */
+
+.product-attributes {
+    margin-top: 25px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Individual Section */
+.attribute-section {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 28px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* Section Heading */
+.attribute-section h3 {
+    width: 100%;
+    font-size: 19px;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    text-transform: capitalize;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   ATTRIBUTE LIST
+===================================== */
+.attribute-description {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 9px;
+    box-sizing: border-box;
+}
+
+.attribute-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 13px;
+}
+
+/* Attribute Row */
+.attribute-item {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 15px;
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.6;
+    box-sizing: border-box;
+}
+
+.attribute-item strong {
+    font-weight: 600;
+    color: #333;
+}
+
+.attribute-item span {
+    color: #666;
+    min-width: 0;
+}
+
+/* =====================================
+   ABOUT THIS ITEM
+===================================== */
+
+.attribute-section ul {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding-left: 20px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.attribute-section ul li {
+    display: list-item;
+    width: auto;
+    max-width: 100%;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 9px;
+    padding-right: 0;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+
+    .attribute-section {
+        padding: 14px;
+    }
+
+    .attribute-section h3 {
+        font-size: 17px;
+    }
+
+    .attribute-item {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+
+    .attribute-section ul {
+        padding-left: 20px;
+    }
+}
+
+
+
+
+
+
+.buy-now-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.coming-soon-message {
+    margin-top: 15px;
+    padding: 15px 20px;
+    background: #fff8e6;
+    border: 1px solid #f0d58a;
+    border-radius: 8px;
+    color: #765a12;
+}
+
+.coming-soon-message strong {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.coming-soon-message p {
+    margin: 0;
+    font-size: 14px;
 }

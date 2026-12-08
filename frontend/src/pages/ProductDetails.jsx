@@ -5,7 +5,7 @@ import API_URL from '../config/api';
 import HomeLoader from '../components/HomeLoader';
 import './ProductDetails.css';
 
-// URL se encoded product ID decode karne ke liye
+// URL se encoded product ID decode karna
 const decodeProductId = (encodedId) => {
     try {
         const base64 = encodedId
@@ -24,15 +24,17 @@ const decodeProductId = (encodedId) => {
         }
 
         return decodedId;
+
     } catch {
         return null;
     }
 };
 
 function ProductDetails() {
+
     const { id } = useParams();
 
-    // Last hyphen ke baad encoded ID extract karna
+    // URL se encoded product ID extract karna
     const separatorIndex = id.lastIndexOf('-');
 
     const encodedId = separatorIndex !== -1
@@ -40,10 +42,6 @@ function ProductDetails() {
         : '';
 
     const productId = decodeProductId(encodedId);
-
-    console.log('URL ID:', id);
-    console.log('Encoded ID:', encodedId);
-    console.log('Decoded Product ID:', productId);
 
     // Product data states
     const [product, setProduct] = useState(null);
@@ -61,22 +59,29 @@ function ProductDetails() {
     // Quantity state
     const [quantity, setQuantity] = useState(1);
 
-    // Temporary gallery images
-    // Inhe baad mein database ki product_images table se load karenge.
+    const [buyNowLoading, setBuyNowLoading] = useState(false);
+    const [showComingSoon, setShowComingSoon] = useState(false);
+
+    // API se dynamic product images lena
     const productImages = product
-        ? [
-            product.image,
-            "https://placehold.co/600x400?text=Tote+Bag",
-            "https://placehold.co/600x400?text=Tote+Bag",
-            "https://placehold.co/600x400?text=Tote+Bag",
-            "https://placehold.co/600x400?text=Tote+Bag",
-            "https://placehold.co/600x400?text=Tote+Bag",
-        ].filter(Boolean)
+        ? (
+            product.images?.length > 0
+                ? product.images
+                : product.image
+                    ? [{
+                        id: 'main',
+                        image: product.image,
+                        is_primary: 1
+                    }]
+                    : []
+        )
         : [];
 
-    // API se single product fetch karna
+    // API se product fetch karna
     useEffect(() => {
+
         const fetchProduct = async () => {
+
             if (!productId) {
                 setError('Invalid product URL.');
                 setLoading(false);
@@ -84,6 +89,7 @@ function ProductDetails() {
             }
 
             try {
+
                 setLoading(true);
                 setError('');
 
@@ -99,21 +105,43 @@ function ProductDetails() {
                     );
                 }
 
+                // Product data state mein save karna
                 setProduct(data.product);
-                setSelectedImage(data.product.image || '');
+
+                // Primary image select karna
+                const images = data.product.images || [];
+
+                const primaryImage = images.find(
+                    image => Number(image.is_primary) === 1
+                );
+
+                setSelectedImage(
+                    primaryImage?.image ||
+                    images[0]?.image ||
+                    data.product.image ||
+                    ''
+                );
 
             } catch (err) {
-                setError(err.message || 'Something went wrong.');
+
+                setError(
+                    err.message || 'Something went wrong.'
+                );
+
             } finally {
+
                 setLoading(false);
+
             }
         };
 
         fetchProduct();
+
     }, [productId]);
 
-    // Cursor position track karna for image zoom
+    // Image zoom ke liye cursor position track karna
     const handleMouseMove = (event) => {
+
         const rect = event.currentTarget.getBoundingClientRect();
 
         const x = ((event.clientX - rect.left) / rect.width) * 100;
@@ -123,6 +151,7 @@ function ProductDetails() {
             x: Math.max(0, Math.min(100, x)),
             y: Math.max(0, Math.min(100, y))
         });
+
     };
 
     // Quantity increase
@@ -155,12 +184,20 @@ function ProductDetails() {
     const price = Number(product.price);
     const discountPrice = Number(product.discount_price);
 
-    const discountPercentage =
-        price > 0 && discountPrice < price
-            ? Math.round(((price - discountPrice) / price) * 100)
-            : 0;
+    const hasDiscount =
+        product.discount_price !== null &&
+        product.discount_price !== undefined &&
+        discountPrice > 0 &&
+        discountPrice < price;
+
+    const finalPrice = hasDiscount ? discountPrice : price;
+
+    const discountPercentage = hasDiscount
+        ? Math.round(((price - discountPrice) / price) * 100)
+        : 0;
 
     return (
+
         <div className="product-details-page">
 
             {/* LEFT: Product Images */}
@@ -173,42 +210,56 @@ function ProductDetails() {
                     onMouseLeave={() => setShowZoom(false)}
                     onMouseMove={handleMouseMove}
                 >
-                    <img
-                        src={selectedImage || product.image}
-                        alt={product.name}
-                    />
+
+                    {selectedImage ? (
+                        <img
+                            src={selectedImage}
+                            alt={product.name}
+                        />
+                    ) : (
+                        <p>Product image not available</p>
+                    )}
 
                     <span className="zoom-hint">
                         Move cursor to zoom
                     </span>
+
                 </div>
 
-                {/* Thumbnail Images */}
+                
+                
+                {/* Dynamic Thumbnail Images */}
                 <div className="product-thumbnail-list">
 
-                    {productImages
-                        .filter(image => image !== selectedImage)
-                        .map((image, index) => (
-                            <button
-                                type="button"
-                                key={image}
-                                className="product-thumbnail"
-                                onClick={() => setSelectedImage(image)}
-                                aria-label={`Show product image ${index + 1}`}
-                            >
-                                <img
-                                    src={image}
-                                    alt={`${product.name} view ${index + 1}`}
-                                />
-                            </button>
-                        ))}
+                    {productImages.map((image, index) => (
+
+                        <button
+                            type="button"
+                            key={image.id}
+                            className={`product-thumbnail ${
+                                image.image === selectedImage ? 'active' : ''
+                            }`}
+                            onClick={() => setSelectedImage(image.image)}
+                            aria-label={`Show product image ${index + 1}`}
+                        >
+
+                            <img
+                                src={image.image}
+                                alt={`${product.name} view ${index + 1}`}
+                            />
+
+                        </button>
+
+                    ))}
 
                 </div>
+
 
             </div>
 
             {/* ZOOM PANEL */}
             {showZoom && selectedImage && (
+
                 <div
                     className="product-zoom-panel"
                     style={{
@@ -216,6 +267,7 @@ function ProductDetails() {
                         backgroundPosition: `${zoomPosition.x}% ${zoomPosition.y}%`
                     }}
                 />
+
             )}
 
             {/* RIGHT: Product Information */}
@@ -230,16 +282,20 @@ function ProductDetails() {
                 {/* Product Pricing */}
                 <div className="product-pricing">
 
-                    {discountPercentage > 0 && (
-                        <del>₹{price.toLocaleString('en-IN')}</del>
+                    {hasDiscount && (
+                        <del>
+                            ₹{price.toLocaleString('en-IN')}
+                        </del>
                     )}
 
                     <strong>
-                        ₹{discountPrice.toLocaleString('en-IN')}
+                        ₹{finalPrice.toLocaleString('en-IN')}
                     </strong>
 
-                    {discountPercentage > 0 && (
-                        <span>{discountPercentage}% OFF</span>
+                    {hasDiscount && (
+                        <span>
+                            {discountPercentage}% OFF
+                        </span>
                     )}
 
                 </div>
@@ -248,6 +304,42 @@ function ProductDetails() {
                 <p className="product-description">
                     {product.description}
                 </p>
+
+                {/* Product Attributes */}
+                {product.attributes && (
+                    <div className="product-attributes">
+
+                        {Object.entries(product.attributes).map(([sectionName, items]) => (
+                            <section className="attribute-section" key={sectionName}>
+
+                                <h3>
+                                    {sectionName.replace(/_/g, ' ')}
+                                </h3>
+
+                                {Array.isArray(items) && (
+                                    <div className="attribute-list">
+
+                                        {items.map((item, index) => (
+                                            typeof item === 'object' ? (
+                                                <div className="attribute-item" key={index}>
+                                                    <strong>{item.heading}</strong>
+                                                    <span>{item.value}</span>
+                                                </div>
+                                            ) : (
+                                                <div className="attribute-description" key={index}>
+                                                    {item}
+                                                </div>
+                                            )
+                                        ))}
+
+                                    </div>
+                                )}
+
+                            </section>
+                        ))}
+
+                    </div>
+                )}
 
                 {/* PRODUCT QUANTITY */}
                 <div className="product-quantity">
@@ -300,28 +392,42 @@ function ProductDetails() {
                     <button
                         type="button"
                         className="buy-now-btn"
+                        disabled={buyNowLoading}
                         onClick={() => {
-                            console.log('Buy Now:', {
-                                productId: product.id,
-                                quantity
-                            });
+                            setBuyNowLoading(true);
+                            setShowComingSoon(false);
+
+                            setTimeout(() => {
+                                setBuyNowLoading(false);
+                                setShowComingSoon(true);
+                            }, 500);
                         }}
                     >
-                        Buy Now
+                        {buyNowLoading ? 'Processing...' : 'Buy Now'}
                     </button>
 
                 </div>
 
+                {showComingSoon && (
+                    <div className="coming-soon-message">
+                        <strong>Coming Soon!</strong>
+                        <p>Our buying process is currently under development.</p>
+                    </div>
+                )}
+
                 {/* EXTRA INFORMATION */}
                 <div className="product-extra-info">
-                    <p>✓ Secure Payment</p>
-                    <p>✓ Quality Assured</p>
-                    <p>✓ Easy Returns</p>
+
+                    <p><span className="green-tick">✓</span> Secure Payment</p>
+                    <p><span className="green-tick">✓</span> Quality Assured</p>
+                    <p><span className="green-tick">✓</span> Easy Returns</p>
+
                 </div>
 
             </div>
 
         </div>
+
     );
 }
 

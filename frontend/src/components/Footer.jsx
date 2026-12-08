@@ -32,6 +32,14 @@ function Footer() {
           <Link to="/contact">Contact Us</Link>
         </div>
 
+        <div className="footer-links">
+          <h3>Policy</h3>          
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/shipping">Shipping</Link>
+          <Link to="/return">Return</Link>
+          <Link to="term-condition">Term & Condition</Link>
+        </div>
+
         <div className="footer-contact">
           <h3>Contact Information</h3>
           <p>Email: dummy@gmail.com</p>

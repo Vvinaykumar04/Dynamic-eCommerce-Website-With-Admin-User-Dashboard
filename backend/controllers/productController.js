@@ -68,6 +68,7 @@ const getProductById = async (req, res) => {
                 p.id,
                 p.name,
                 p.slug,
+                p.attributes,
                 p.description,
                 p.image,
                 p.price,
