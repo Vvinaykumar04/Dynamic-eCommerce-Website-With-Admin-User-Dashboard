@@ -4,6 +4,9 @@ const cors = require('cors');
 require('dotenv').config();
 const db = require('./config/db');
 
+const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+
 const app = express();
 
 // Middleware
@@ -40,6 +43,9 @@ app.get('/api/db-health', async (req, res) => {
         });
     }
 });
+
+app.use('/api/admin', authRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Server port
 const PORT = process.env.PORT || 5001;
