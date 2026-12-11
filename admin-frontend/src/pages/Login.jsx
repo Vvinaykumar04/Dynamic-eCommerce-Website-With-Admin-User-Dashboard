@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { loginAdmin } from '../services/authService'; 
 import './Login.css';
 
 function Login() {
+
+    const navigate = useNavigate();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -28,6 +31,21 @@ function Login() {
             const response = await loginAdmin(email, password);
 
             console.log(response);
+
+            // Save JWT token
+            localStorage.setItem(
+                'adminToken',
+                response.token
+            );
+
+            // Save admin data
+            localStorage.setItem(
+                'adminData',
+                JSON.stringify(response.admin)
+            );
+
+            // Dashboard par redirect
+            navigate('/dashboard');
 
         } catch (error) {
             setError(
