@@ -6,6 +6,8 @@ const db = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+
 
 const app = express();
 
@@ -46,6 +48,7 @@ app.get('/api/db-health', async (req, res) => {
 
 app.use('/api/admin', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', categoryRoutes);
 
 // Server port
 const PORT = process.env.PORT || 5001;
