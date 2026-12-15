@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import './Dashboard.css';
 
+
 function Dashboard() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
