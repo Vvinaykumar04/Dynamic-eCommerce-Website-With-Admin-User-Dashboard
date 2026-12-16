@@ -62,15 +62,18 @@ function AddProduct() {
         is_featured: false
     });
 
-    const [variations, setVariations] = useState([
-        {
-            size: "",
-            color: "",
-            quantity: "",
-            images: [],
-            attributes: ""
-        }
-    ]);
+    const [variationType, setVariationType] = useState("none");
+    const [selectedSizes, setSelectedSizes] = useState([]);
+    const [selectedColors, setSelectedColors] = useState([]);
+    const [variations, setVariations] = useState([]);
+    const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL"];
+    const colorOptions = [
+        "Black",
+        "Red",
+        "Blue",
+        "Green",
+        "White"
+    ];
 
     const [preview, setPreview] = useState("");
     const [variationPreviews, setVariationPreviews] = useState({});
