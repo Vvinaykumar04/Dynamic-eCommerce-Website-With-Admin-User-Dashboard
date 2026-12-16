@@ -11,41 +11,73 @@ function AddProduct() {
     const [ categories, setCategories ] = useState([]);
     const [ categoryLoading, setCategoryLoading ] = useState(true);
     const [ categoryError, setCategoryError ] = useState("");
+    const [ attributes, setAttributes ] = useState([]);
+    const [ attributesLoading, setAttributesLoading ] = useState(true);
 
-    useEffect( () => {
-        const fetchCategories = async () => {
-            try {
-                const token = localStorage.getItem("adminToken");
-                
-                const response = await fetch(
-                    "http://localhost:5001/api/admin/getcategory",
-                    {
-                        method: "GET",
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            "Content-Type": "application/json"
-                        }
+
+    useEffect(() => {
+
+    const fetchData = async () => {
+        const token = localStorage.getItem("adminToken");
+
+        // FETCH CATEGORIES
+        try {
+            const response = await fetch(
+                "http://localhost:5001/api/admin/getcategory",
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
                     }
-                );
-
-                const data = await response.json()
-
-                if(!response.ok) {
-                    throw new Error(data.message || "Failed to fetch categories");
                 }
+            );
 
-                if(data.success){
-                    setCategories(data.categories);
-                }
+            const data = await response.json();
 
-            } catch (error) {
-                setCategoryError(error.message)
-            } finally {
-                setCategoryLoading(false)
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to fetch categories");
             }
-        };
-        fetchCategories();
-    }, []);
+
+            setCategories(data.categories);
+
+        } catch (error) {
+            setCategoryError(error.message);
+        } finally {
+            setCategoryLoading(false);
+        }
+
+        // FETCH ATTRIBUTES
+        try {
+            const response = await fetch(
+                "http://localhost:5001/api/admin/getattributes",
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to fetch attributes");
+            }
+
+            setAttributes(data.attributes);
+
+        } catch (error) {
+            console.error("Attributes Error:", error);
+        } finally {
+            setAttributesLoading(false);
+        }
+    };
+
+    fetchData();
+
+}, []);
 
     const [product, setProduct] = useState({
         name: "",
