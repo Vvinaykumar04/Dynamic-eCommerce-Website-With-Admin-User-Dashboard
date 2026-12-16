@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 
@@ -7,6 +7,45 @@ import "./AddProducts.css";
 
 function AddProduct() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    const [ categories, setCategories ] = useState([]);
+    const [ categoryLoading, setCategoryLoading ] = useState(true);
+    const [ categoryError, setCategoryError ] = useState("");
+
+    useEffect( () => {
+        const fetchCategories = async () => {
+            try {
+                const token = localStorage.getItem("adminToken");
+                
+                const response = await fetch(
+                    "http://localhost:5001/api/admin/getcategory",
+                    {
+                        method: "GET",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
+
+                const data = await response.json()
+
+                if(!response.ok) {
+                    throw new Error(data.message || "Failed to fetch categories");
+                }
+
+                if(data.success){
+                    setCategories(data.categories);
+                }
+
+            } catch (error) {
+                setCategoryError(error.message)
+            } finally {
+                setCategoryLoading(false)
+            }
+        };
+        fetchCategories();
+    }, []);
 
     const [product, setProduct] = useState({
         name: "",
@@ -224,18 +263,31 @@ function AddProduct() {
                                 </div>
 
                                 <div className="add-form-group">
-                                    <label>Category</label>
+                                    <label>Category *</label>
+
                                     <select
                                         name="category_id"
                                         value={product.category_id}
                                         onChange={handleChange}
+                                        disabled={categoryLoading}
+                                        required
                                     >
-                                        <option value="">Select Category</option>
-                                        <option value="1">Clothing</option>
-                                        <option value="2">Shoes</option>
-                                        <option value="3">Accessories</option>
-                                        <option value="4">Electronics</option>
+                                        <option value="">
+                                            {categoryLoading ? "Loading categories..." : "Select Category"}
+                                        </option>
+
+                                        {categories.map((category) => (
+                                            <option key={category.id} value={category.id}>
+                                                {category.name}
+                                            </option>
+                                        ))}
                                     </select>
+
+                                    {categoryError && (
+                                        <small style={{ color: "red" }}>
+                                            {categoryError}
+                                        </small>
+                                    )}
                                 </div>
 
                                 <div className="add-form-group">
