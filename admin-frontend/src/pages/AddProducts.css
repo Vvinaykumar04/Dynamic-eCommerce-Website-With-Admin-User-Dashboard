@@ -616,3 +616,237 @@
     padding: 13px;
   }
 }
+
+
+
+
+
+/* PRODUCT VARIATIONS PROFESSIONAL UI */
+
+.size-color-selection {
+    margin-top: 25px;
+    padding: 22px;
+    background: #faf9fe;
+    border: 1px solid #e9e5f5;
+    border-radius: 12px;
+}
+
+.size-color-selection h4 {
+    font-size: 16px;
+    color: #29263d;
+    margin: 0 0 6px;
+}
+
+.size-color-selection > p {
+    font-size: 12px;
+    color: #88869a;
+    margin-bottom: 20px;
+}
+
+.size-selection-box {
+    background: #fff;
+    border: 1px solid #e6e3ef;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.size-selection-box:hover {
+    border-color: #bcb0eb;
+    box-shadow: 0 3px 12px rgba(112, 88, 211, 0.06);
+}
+
+.size-selection-box > .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #37334d;
+    cursor: pointer;
+}
+
+.size-selection-box input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #7058d3;
+    cursor: pointer;
+}
+
+.color-selection-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #f0edf7;
+}
+
+.color-selection-list .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #e5e1f0;
+    border-radius: 7px;
+    background: #fff;
+    color: #625d78;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.color-selection-list .checkbox-label:hover {
+    border-color: #7058d3;
+    background: #f7f4ff;
+    color: #7058d3;
+}
+
+.color-selection-list input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #7058d3;
+}
+
+.size-color-selection .add-variation-button {
+    margin-top: 10px;
+    padding: 12px 20px;
+    background: #7058d3;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.size-color-selection .add-variation-button:hover {
+    background: #5b43bd;
+    transform: translateY(-1px);
+}
+
+.variations-container {
+    margin-top: 25px;
+}
+
+.variation-box {
+    padding: 22px;
+    margin-bottom: 18px;
+    background: #fff;
+    border: 1px solid #e8e5f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(30, 20, 60, 0.025);
+}
+
+.variation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eeedf3;
+}
+
+.variation-header h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #37334d;
+}
+
+.remove-variation-button {
+    padding: 8px 13px;
+    border: 1px solid #f0dada;
+    border-radius: 7px;
+    background: #fff;
+    color: #d04e4e;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.remove-variation-button:hover {
+    background: #fff1f1;
+    border-color: #e9bcbc;
+}
+
+.variation-box .add-form-grid {
+    gap: 22px;
+}
+
+.variation-box .add-form-group label {
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.variation-box input,
+.variation-box select,
+.variation-box textarea {
+    border-radius: 8px;
+    border: 1px solid #e5e3ed;
+    background: #fff;
+}
+
+.variation-box input:focus,
+.variation-box select:focus,
+.variation-box textarea:focus {
+    border-color: #7661d8;
+    box-shadow: 0 0 0 3px rgba(118, 97, 216, 0.09);
+}
+
+.variation-box input[type="file"] {
+    background: #faf9fd;
+}
+
+.variation-box .image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.variation-box .image-preview img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border: 1px solid #e6e3ef;
+    border-radius: 8px;
+}
+
+.variations-container > .add-variation-button {
+    margin-top: 10px;
+    padding: 12px 18px;
+    background: #fff;
+    color: #7058d3;
+    border: 1px solid #d9d1f1;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.variations-container > .add-variation-button:hover {
+    background: #f5f1ff;
+    border-color: #7058d3;
+}
+
+@media (max-width: 768px) {
+    .size-color-selection {
+        padding: 15px;
+    }
+
+    .size-selection-box {
+        padding: 14px;
+    }
+
+    .variation-box {
+        padding: 15px;
+    }
+
+    .color-selection-list {
+        gap: 8px;
+    }
+}
