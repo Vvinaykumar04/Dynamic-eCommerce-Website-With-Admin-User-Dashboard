@@ -530,6 +530,65 @@ function Home() {
 
       )}
 
+
+
+
+{/* =====================================
+    OUR MANUFACTURING PROCESS
+===================================== */}
+
+<section className="manufacturing-section">
+
+  <div className="manufacturing-content">
+
+    <span className="section-subtitle">
+      CRAFTED WITH CARE
+    </span>
+
+    <h2>Our Manufacturing Process</h2>
+
+    <p>
+      Every piece we create reflects our commitment to quality,
+      craftsmanship, and timeless design.
+    </p>
+
+    <p>
+      From carefully selecting premium materials to the final
+      finishing touches, each step is handled with precision
+      and attention to detail.
+    </p>
+
+    <p>
+      Our manufacturing process combines skilled craftsmanship
+      with thoughtful design to create products that are
+      beautiful, durable, and made to last.
+    </p>
+
+  </div>
+
+  <div className="manufacturing-grid">
+
+    <div className="manufacturing-image">
+      <img src="https://drive.google.com/file/d/1t-fqRa68209JRxUsktNi7V4ohsCtnf6u/view?usp=sharing" alt="Material selection process" />
+    </div>
+
+    <div className="manufacturing-image">
+      <img src="https://drive.google.com/file/d/1t-fqRa68209JRxUsktNi7V4ohsCtnf6u/view?usp=sharing" alt="Product craftsmanship" />
+    </div>
+
+    <div className="manufacturing-image">
+      <img src="https://drive.google.com/file/d/1t-fqRa68209JRxUsktNi7V4ohsCtnf6u/view?usp=sharing" alt="Quality stitching process" />
+    </div>
+
+    <div className="manufacturing-image">
+      <img src="https://drive.google.com/file/d/1t-fqRa68209JRxUsktNi7V4ohsCtnf6u/view?usp=sharing" alt="Product finishing process" />
+    </div>
+
+  </div>
+
+</section>
+
+
     </main>
   );
 }
