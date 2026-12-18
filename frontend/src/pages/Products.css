@@ -1,7 +1,7 @@
 
 .products-container {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 25px;
     padding: 30px;
 }
@@ -21,20 +21,50 @@
     transform: translateY(-5px);
 }
 
-.product-card img {
+/* Product image */
+.product-card .product-image-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 250px;
-    object-fit: cover;
+    padding: 10px;
+    box-sizing: border-box;
+    background: #fff;
+    text-decoration: none;
+}
+
+.product-card .product-image-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+
+/* Remove link styling from product name */
+.product-card .product-name-link,
+.product-card .product-name-link:visited,
+.product-card .product-name-link:hover,
+.product-card .product-name-link:active {
+    color: #172554;
+    text-decoration: none;
+    display: block;
 }
 
 .product-card h3 {
-    font-size: 20px;
+    color: #172554;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
     margin: 15px 10px 8px;
+    text-decoration: none;
 }
 
 .product-card p {
     color: #666;
     margin: 10px;
+    line-height: 1.5;
 }
 
 .product-card del {
@@ -60,15 +90,37 @@
     background: #062795;
 }
 
-@media (max-width: 768px) {
+/* Tablet */
+@media (max-width: 992px) {
     .products-container {
-        grid-template-columns: repeat(2, 1fr);
-        padding: 15px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
+/* Mobile */
+@media (max-width: 768px) {
+    .products-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 15px;
+        gap: 15px;
+    }
+
+    .product-card .product-image-link {
+        height: 220px;
+    }
+
+    .product-card h3 {
+        font-size: 16px;
+    }
+}
+
+/* Small mobile */
 @media (max-width: 500px) {
     .products-container {
         grid-template-columns: 1fr;
+    }
+
+    .product-card .product-image-link {
+        height: 260px;
     }
 }
