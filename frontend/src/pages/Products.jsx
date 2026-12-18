@@ -5,6 +5,31 @@ import API_URL from '../config/api';
 import HomeLoader from '../components/HomeLoader';
 import './Products.css';
 
+// Product image URL helper
+const getProductImage = (image) => {
+    if (!image) return '';
+
+    // Already a complete URL
+    if (/^https?:\/\//i.test(image)) {
+        return image;
+    }
+
+    const path = image.replace(/^\/+/, '');
+
+    // Example: uploads/products/image.jpg
+    if (path.startsWith('uploads/')) {
+        return `${API_URL}/${path}`;
+    }
+
+    // Example: products/image.jpg
+    if (path.startsWith('products/')) {
+        return `${API_URL}/uploads/${path}`;
+    }
+
+    // Example: image.jpg
+    return `${API_URL}/uploads/products/${path}`;
+};
+
 // Product ID ko URL-safe Base64 mein encode karna
 const encodeProductId = (id) => {
     return btoa(String(id))
@@ -63,6 +88,8 @@ function Products() {
 
                     const productUrl = `/products/${productSlug}-${encodedId}`;
 
+                    const productImage = getProductImage(product.image);
+
                     return (
                         <div className="product-card" key={product.id}>
 
@@ -71,10 +98,20 @@ function Products() {
                                 to={productUrl}
                                 className="product-image-link"
                             >
-                                <img
-                                    src={product.image}
-                                    alt={product.name}
-                                />
+                                {productImage ? (
+                                    <img
+                                        src={productImage}
+                                        alt={product.name}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.style.display = 'none';
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="product-image-placeholder">
+                                        Image not available
+                                    </div>
+                                )}
                             </Link>
 
                             {/* Product Name */}

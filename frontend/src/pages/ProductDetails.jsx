@@ -5,7 +5,11 @@ import API_URL from '../config/api';
 import HomeLoader from '../components/HomeLoader';
 import './ProductDetails.css';
 
-// URL se encoded product ID decode karna
+
+// =====================================
+// DECODE PRODUCT ID
+// =====================================
+
 const decodeProductId = (encodedId) => {
     try {
         const base64 = encodedId
@@ -30,12 +34,66 @@ const decodeProductId = (encodedId) => {
     }
 };
 
+
+// =====================================
+// IMAGE URL HELPER
+// =====================================
+
+const getImageUrl = (image) => {
+    if (!image || typeof image !== 'string') {
+        return '';
+    }
+
+    const value = image.trim();
+
+    if (!value) {
+        return '';
+    }
+
+    // Already full URL
+    if (/^https?:\/\//i.test(value)) {
+        return value;
+    }
+
+    const cleanPath = value.replace(/^\/+/, '');
+
+    // Database path: uploads/products/image.jpg
+    if (cleanPath.startsWith('uploads/')) {
+        return `${API_URL}/${cleanPath}`;
+    }
+
+    // Database path: products/image.jpg
+    if (cleanPath.startsWith('products/')) {
+        return `${API_URL}/uploads/${cleanPath}`;
+    }
+
+    // Only filename stored in database
+    return `${API_URL}/uploads/products/${cleanPath}`;
+};
+
+
+// =====================================
+// ATTRIBUTE SECTION TITLES
+// =====================================
+
+const sectionTitles = {
+    top_highlights: 'Top Highlights',
+    about_this_item: 'About This Item',
+    additional_information: 'Additional Information',
+    product_details: 'Product Details'
+};
+
+
+// =====================================
+// PRODUCT DETAILS COMPONENT
+// =====================================
+
 function ProductDetails() {
 
     const { id } = useParams();
 
-    // URL se encoded product ID extract karna
-    const separatorIndex = id.lastIndexOf('-');
+    // Extract encoded ID from last URL segment
+    const separatorIndex = (id || '').lastIndexOf('-');
 
     const encodedId = separatorIndex !== -1
         ? id.substring(separatorIndex + 1)
@@ -43,41 +101,45 @@ function ProductDetails() {
 
     const productId = decodeProductId(encodedId);
 
-    // Product data states
+
+    // =====================================
+    // STATES
+    // =====================================
+
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // Product image states
     const [selectedImage, setSelectedImage] = useState('');
+
     const [zoomPosition, setZoomPosition] = useState({
         x: 50,
         y: 50
     });
+
     const [showZoom, setShowZoom] = useState(false);
 
-    // Quantity state
     const [quantity, setQuantity] = useState(1);
 
     const [buyNowLoading, setBuyNowLoading] = useState(false);
     const [showComingSoon, setShowComingSoon] = useState(false);
 
-    // API se dynamic product images lena
-    const productImages = product
-        ? (
-            product.images?.length > 0
-                ? product.images
-                : product.image
-                    ? [{
-                        id: 'main',
-                        image: product.image,
-                        is_primary: 1
-                    }]
-                    : []
-        )
+
+    // =====================================
+    // PRODUCT IMAGES
+    // =====================================
+
+    // Use only product_images table images.
+    // Do not add product.image as another thumbnail.
+    const productImages = Array.isArray(product?.images)
+        ? product.images.filter(item => item?.image)
         : [];
 
-    // API se product fetch karna
+
+    // =====================================
+    // FETCH PRODUCT
+    // =====================================
+
     useEffect(() => {
 
         const fetchProduct = async () => {
@@ -89,7 +151,6 @@ function ProductDetails() {
             }
 
             try {
-
                 setLoading(true);
                 setError('');
 
@@ -105,33 +166,37 @@ function ProductDetails() {
                     );
                 }
 
-                // Product data state mein save karna
-                setProduct(data.product);
+                const fetchedProduct = data.product;
 
-                // Primary image select karna
-                const images = data.product.images || [];
+                setProduct(fetchedProduct);
+
+                // Select first actual image.
+                // Backend already sorts primary image first.
+                const images = Array.isArray(fetchedProduct.images)
+                    ? fetchedProduct.images
+                    : [];
 
                 const primaryImage = images.find(
                     image => Number(image.is_primary) === 1
                 );
 
-                setSelectedImage(
+                const firstImage =
                     primaryImage?.image ||
                     images[0]?.image ||
-                    data.product.image ||
-                    ''
-                );
+                    '';
+
+                setSelectedImage(firstImage);
 
             } catch (err) {
+
+                console.error('Product Fetch Error:', err);
 
                 setError(
                     err.message || 'Something went wrong.'
                 );
 
             } finally {
-
                 setLoading(false);
-
             }
         };
 
@@ -139,7 +204,11 @@ function ProductDetails() {
 
     }, [productId]);
 
-    // Image zoom ke liye cursor position track karna
+
+    // =====================================
+    // IMAGE ZOOM
+    // =====================================
+
     const handleMouseMove = (event) => {
 
         const rect = event.currentTarget.getBoundingClientRect();
@@ -151,25 +220,35 @@ function ProductDetails() {
             x: Math.max(0, Math.min(100, x)),
             y: Math.max(0, Math.min(100, y))
         });
-
     };
 
-    // Quantity increase
+
+    // =====================================
+    // QUANTITY
+    // =====================================
+
     const increaseQuantity = () => {
         setQuantity(prev => prev + 1);
     };
 
-    // Quantity decrease, minimum 1
     const decreaseQuantity = () => {
         setQuantity(prev => Math.max(1, prev - 1));
     };
 
-    // Loading screen
+
+    // =====================================
+    // LOADING
+    // =====================================
+
     if (loading) {
         return <HomeLoader />;
     }
 
-    // Error screen
+
+    // =====================================
+    // ERROR
+    // =====================================
+
     if (error || !product) {
         return (
             <div className="product-details-page">
@@ -180,7 +259,11 @@ function ProductDetails() {
         );
     }
 
-    // Price calculation
+
+    // =====================================
+    // PRICE CALCULATION
+    // =====================================
+
     const price = Number(product.price);
     const discountPrice = Number(product.discount_price);
 
@@ -190,20 +273,52 @@ function ProductDetails() {
         discountPrice > 0 &&
         discountPrice < price;
 
-    const finalPrice = hasDiscount ? discountPrice : price;
+    const finalPrice = hasDiscount
+        ? discountPrice
+        : price;
 
     const discountPercentage = hasDiscount
         ? Math.round(((price - discountPrice) / price) * 100)
         : 0;
 
+
+    // =====================================
+    // PRODUCT ATTRIBUTES
+    // =====================================
+
+    let productAttributes = product.attributes;
+
+    if (typeof productAttributes === 'string') {
+        try {
+            productAttributes = JSON.parse(productAttributes);
+        } catch {
+            productAttributes = {};
+        }
+    }
+
+    if (
+        !productAttributes ||
+        typeof productAttributes !== 'object' ||
+        Array.isArray(productAttributes)
+    ) {
+        productAttributes = {};
+    }
+
+
+    // =====================================
+    // MAIN JSX
+    // =====================================
+
     return (
 
         <div className="product-details-page">
 
-            {/* LEFT: Product Images */}
+            {/* LEFT: PRODUCT IMAGES */}
+
             <div className="product-images">
 
-                {/* Main Image */}
+                {/* MAIN IMAGE */}
+
                 <div
                     className="main-product-image"
                     onMouseEnter={() => setShowZoom(true)}
@@ -213,64 +328,73 @@ function ProductDetails() {
 
                     {selectedImage ? (
                         <img
-                            src={selectedImage}
+                            src={getImageUrl(selectedImage)}
                             alt={product.name}
                         />
                     ) : (
                         <p>Product image not available</p>
                     )}
 
-                    <span className="zoom-hint">
-                        Move cursor to zoom
-                    </span>
+                    {selectedImage && (
+                        <span className="zoom-hint">
+                            Move cursor to zoom
+                        </span>
+                    )}
 
                 </div>
 
-                
-                
-                {/* Dynamic Thumbnail Images */}
-                <div className="product-thumbnail-list">
 
-                    {productImages.map((image, index) => (
+                {/* ACTUAL PRODUCT THUMBNAILS */}
 
-                        <button
-                            type="button"
-                            key={image.id}
-                            className={`product-thumbnail ${
-                                image.image === selectedImage ? 'active' : ''
-                            }`}
-                            onClick={() => setSelectedImage(image.image)}
-                            aria-label={`Show product image ${index + 1}`}
-                        >
+                {productImages.length > 0 && (
+                    <div className="product-thumbnail-list">
 
-                            <img
-                                src={image.image}
-                                alt={`${product.name} view ${index + 1}`}
-                            />
+                        {productImages.map((image, index) => (
 
-                        </button>
+                            <button
+                                type="button"
+                                key={image.id ?? index}
+                                className={`product-thumbnail ${
+                                    image.image === selectedImage
+                                        ? 'active'
+                                        : ''
+                                }`}
+                                onClick={() => {
+                                    setSelectedImage(image.image);
+                                }}
+                                aria-label={`Show product image ${index + 1}`}
+                            >
 
-                    ))}
+                                <img
+                                    src={getImageUrl(image.image)}
+                                    alt={`${product.name} view ${index + 1}`}
+                                />
 
-                </div>
+                            </button>
 
+                        ))}
+
+                    </div>
+                )}
 
             </div>
 
-            {/* ZOOM PANEL */}
-            {showZoom && selectedImage && (
 
+            {/* ZOOM PANEL */}
+
+            {showZoom && selectedImage && (
                 <div
                     className="product-zoom-panel"
                     style={{
-                        backgroundImage: `url("${selectedImage}")`,
+                        backgroundImage: `url("${getImageUrl(selectedImage)}")`,
                         backgroundPosition: `${zoomPosition.x}% ${zoomPosition.y}%`
                     }}
                 />
-
             )}
 
-            {/* RIGHT: Product Information */}
+
+            {/* RIGHT: PRODUCT INFORMATION */}
+
             <div className="product-information">
 
                 <p className="product-category">
@@ -279,7 +403,9 @@ function ProductDetails() {
 
                 <h1>{product.name}</h1>
 
-                {/* Product Pricing */}
+
+                {/* PRODUCT PRICING */}
+
                 <div className="product-pricing">
 
                     {hasDiscount && (
@@ -300,48 +426,114 @@ function ProductDetails() {
 
                 </div>
 
-                {/* Product Description */}
+
+                {/* PRODUCT DESCRIPTION */}
+
                 <p className="product-description">
                     {product.description}
                 </p>
 
-                {/* Product Attributes */}
-                {product.attributes && (
+
+                {/* PRODUCT ATTRIBUTES */}
+
+                {Object.keys(productAttributes).length > 0 && (
+
                     <div className="product-attributes">
 
-                        {Object.entries(product.attributes).map(([sectionName, items]) => (
-                            <section className="attribute-section" key={sectionName}>
+                        {Object.entries(productAttributes).map(
+                            ([sectionName, items]) => {
 
-                                <h3>
-                                    {sectionName.replace(/_/g, ' ')}
-                                </h3>
+                                if (!Array.isArray(items)) {
+                                    return null;
+                                }
 
-                                {Array.isArray(items) && (
-                                    <div className="attribute-list">
+                                return (
 
-                                        {items.map((item, index) => (
-                                            typeof item === 'object' ? (
-                                                <div className="attribute-item" key={index}>
-                                                    <strong>{item.heading}</strong>
-                                                    <span>{item.value}</span>
-                                                </div>
-                                            ) : (
-                                                <div className="attribute-description" key={index}>
-                                                    {item}
-                                                </div>
-                                            )
-                                        ))}
+                                    <section
+                                        className="attribute-section"
+                                        key={sectionName}
+                                    >
 
-                                    </div>
-                                )}
+                                        <h3>
+                                            {sectionTitles[sectionName] ||
+                                                sectionName
+                                                    .replace(/_/g, ' ')
+                                                    .replace(/\b\w/g, char => char.toUpperCase())}
+                                        </h3>
 
-                            </section>
-                        ))}
+
+                                        <div className="attribute-list">
+
+                                            {items.map((item, index) => {
+
+                                                // Object item
+                                                if (
+                                                    item &&
+                                                    typeof item === 'object'
+                                                ) {
+
+                                                    return (
+
+                                                        <div
+                                                            className={
+                                                                sectionName === 'about_this_item'
+                                                                    ? 'attribute-description'
+                                                                    : 'attribute-item'
+                                                            }
+                                                            key={index}
+                                                        >
+
+                                                            {item.title && (
+                                                                <strong>
+                                                                    {item.title}
+                                                                </strong>
+                                                            )}
+
+                                                            {item.value !== undefined && (
+                                                                <span>
+                                                                    {item.value}
+                                                                </span>
+                                                            )}
+
+                                                            {item.description && (
+                                                                <p>
+                                                                    {item.description}
+                                                                </p>
+                                                            )}
+
+                                                        </div>
+
+                                                    );
+                                                }
+
+
+                                                // Simple string item
+                                                return (
+                                                    <div
+                                                        className="attribute-description"
+                                                        key={index}
+                                                    >
+                                                        {item}
+                                                    </div>
+                                                );
+
+                                            })}
+
+                                        </div>
+
+                                    </section>
+
+                                );
+                            }
+                        )}
 
                     </div>
+
                 )}
 
+
                 {/* PRODUCT QUANTITY */}
+
                 <div className="product-quantity">
 
                     <label>Quantity:</label>
@@ -373,7 +565,9 @@ function ProductDetails() {
 
                 </div>
 
+
                 {/* PRODUCT ACTION BUTTONS */}
+
                 <div className="product-actions">
 
                     <button
@@ -389,11 +583,13 @@ function ProductDetails() {
                         Add to Cart
                     </button>
 
+
                     <button
                         type="button"
                         className="buy-now-btn"
                         disabled={buyNowLoading}
                         onClick={() => {
+
                             setBuyNowLoading(true);
                             setShowComingSoon(false);
 
@@ -401,6 +597,7 @@ function ProductDetails() {
                                 setBuyNowLoading(false);
                                 setShowComingSoon(true);
                             }, 500);
+
                         }}
                     >
                         {buyNowLoading ? 'Processing...' : 'Buy Now'}
@@ -408,19 +605,35 @@ function ProductDetails() {
 
                 </div>
 
+
                 {showComingSoon && (
                     <div className="coming-soon-message">
                         <strong>Coming Soon!</strong>
-                        <p>Our buying process is currently under development.</p>
+                        <p>
+                            Our buying process is currently under development.
+                        </p>
                     </div>
                 )}
 
+
                 {/* EXTRA INFORMATION */}
+
                 <div className="product-extra-info">
 
-                    <p><span className="green-tick">✓</span> Secure Payment</p>
-                    <p><span className="green-tick">✓</span> Quality Assured</p>
-                    <p><span className="green-tick">✓</span> Easy Returns</p>
+                    <p>
+                        <span className="green-tick">✓</span>
+                        Secure Payment
+                    </p>
+
+                    <p>
+                        <span className="green-tick">✓</span>
+                        Quality Assured
+                    </p>
+
+                    <p>
+                        <span className="green-tick">✓</span>
+                        Easy Returns
+                    </p>
 
                 </div>
 
