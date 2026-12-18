@@ -168,6 +168,9 @@ function ProductDetails() {
 
                 const fetchedProduct = data.product;
 
+                console.log("PRODUCT DATA:", fetchedProduct);
+                console.log("PRODUCT IMAGES:", fetchedProduct.images);
+
                 setProduct(fetchedProduct);
 
                 // Select first actual image.
@@ -328,9 +331,15 @@ function ProductDetails() {
 
                     {selectedImage ? (
                         <img
-                            src={getImageUrl(selectedImage)}
-                            alt={product.name}
-                        />
+    src={getImageUrl(selectedImage)}
+    alt={product.name}
+    onLoad={(e) => {
+        console.log("Loaded Image:", e.currentTarget.src);
+    }}
+    onError={(e) => {
+        console.log("Image Load Error:", e.currentTarget.src);
+    }}
+/>
                     ) : (
                         <p>Product image not available</p>
                     )}
