@@ -1,12 +1,16 @@
 
 const { db } = require('../config/db');
 
-// Get Home Page Data
+// =====================================
+// GET HOME PAGE DATA
+// =====================================
+
 const getHomeData = async (req, res) => {
     try {
 
         const queries = {
 
+            // HERO BANNER
             hero: `
                 SELECT *
                 FROM home_hero
@@ -14,27 +18,67 @@ const getHomeData = async (req, res) => {
                 LIMIT 1
             `,
 
+            // FEATURED PRODUCTS
             featuredProducts: `
                 SELECT
                     p.*,
-                    c.name AS category_name
+                    c.name AS category_name,
+
+                    COALESCE(
+                        (
+                            SELECT pi.image
+                            FROM product_images pi
+                            WHERE pi.product_id = p.id
+                            ORDER BY
+                                pi.is_primary DESC,
+                                pi.sort_order ASC,
+                                pi.id ASC
+                            LIMIT 1
+                        ),
+                        p.image
+                    ) AS display_image
+
                 FROM products p
-                LEFT JOIN categories c ON p.category_id = c.id
+
+                LEFT JOIN categories c
+                    ON p.category_id = c.id
+
                 WHERE p.status = 'active'
-                AND p.is_featured = 1
+                  AND p.is_featured = 1
+
                 ORDER BY p.id DESC
             `,
 
+            // SALE PRODUCTS
             saleProducts: `
-                SELECT *
-                FROM products
-                WHERE status = 'active'
-                AND discount_price IS NOT NULL
-                AND discount_price > 0
-                AND discount_price < price
-                ORDER BY id DESC
+                SELECT
+                    p.*,
+
+                    COALESCE(
+                        (
+                            SELECT pi.image
+                            FROM product_images pi
+                            WHERE pi.product_id = p.id
+                            ORDER BY
+                                pi.is_primary DESC,
+                                pi.sort_order ASC,
+                                pi.id ASC
+                            LIMIT 1
+                        ),
+                        p.image
+                    ) AS display_image
+
+                FROM products p
+
+                WHERE p.status = 'active'
+                  AND p.discount_price IS NOT NULL
+                  AND p.discount_price > 0
+                  AND p.discount_price < p.price
+
+                ORDER BY p.id DESC
             `,
 
+            // EDITORIAL CARDS
             editorialCards: `
                 SELECT *
                 FROM home_editorial_cards
@@ -42,6 +86,7 @@ const getHomeData = async (req, res) => {
                 ORDER BY sort_order ASC
             `,
 
+            // BENEFITS
             benefits: `
                 SELECT *
                 FROM home_benefits
@@ -49,6 +94,7 @@ const getHomeData = async (req, res) => {
                 ORDER BY sort_order ASC
             `,
 
+            // BRAND STORY BANNER
             storyBanner: `
                 SELECT *
                 FROM home_story_banner
@@ -57,9 +103,9 @@ const getHomeData = async (req, res) => {
             `
         };
 
+        // Execute all queries
         const queryNames = Object.keys(queries);
 
-        // Execute all queries using mysql2/promise
         const queryResults = await Promise.all(
             queryNames.map(async (key) => {
                 const [rows] = await db.query(queries[key]);
@@ -67,12 +113,27 @@ const getHomeData = async (req, res) => {
             })
         );
 
-        // Prepare Home Page Data
+        // Prepare response
         const homeData = {};
 
         queryNames.forEach((key, index) => {
             homeData[key] = queryResults[index];
         });
+
+        // Use display_image as the frontend image field
+        homeData.featuredProducts = homeData.featuredProducts.map(
+            product => ({
+                ...product,
+                image: product.display_image
+            })
+        );
+
+        homeData.saleProducts = homeData.saleProducts.map(
+            product => ({
+                ...product,
+                image: product.display_image
+            })
+        );
 
         return res.status(200).json({
             success: true,

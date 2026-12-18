@@ -3,61 +3,67 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-// Upload folders
 const productDir = path.join(__dirname, "../uploads/products");
 const variationDir = path.join(__dirname, "../uploads/variations");
 
-// Create folders if they don't exist
-if (!fs.existsSync(productDir)) {
-    fs.mkdirSync(productDir, { recursive: true });
-}
-
-if (!fs.existsSync(variationDir)) {
-    fs.mkdirSync(variationDir, { recursive: true });
-}
-
-// Storage configuration
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        if (file.fieldname === "main_image") {
-            cb(null, productDir);
-        } else if (file.fieldname.startsWith("variation_images_")) {
-            cb(null, variationDir);
-        } else {
-            cb(new Error("Invalid image field"), false);
-        }
-    },
-
-    filename: (req, file, cb) => {
-        const uniqueName =
-            Date.now() + "-" +
-            Math.round(Math.random() * 1e9) +
-            path.extname(file.originalname).toLowerCase();
-
-        cb(null, uniqueName);
+// Create upload directories
+[productDir, variationDir].forEach((dir) => {
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
     }
 });
 
-// File validation
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const field = file.fieldname;
+
+        if (
+            field === "product_images" ||
+            field === "main_image"
+        ) {
+            return cb(null, productDir);
+        }
+
+        if (
+            field.startsWith("color_images_") ||
+            field.startsWith("variation_images_")
+        ) {
+            return cb(null, variationDir);
+        }
+
+        return cb(new Error(`Invalid image field: ${field}`));
+    },
+
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase();
+
+        const filename =
+            Date.now() +
+            "-" +
+            Math.round(Math.random() * 1e9) +
+            ext;
+
+        cb(null, filename);
+    }
+});
+
 const fileFilter = (req, file, cb) => {
     const allowedTypes = [
         "image/jpeg",
-        "image/jpg",
         "image/png",
         "image/webp"
     ];
 
     if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-    } else {
-        cb(new Error("Only JPG, PNG and WEBP images are allowed"), false);
+        return cb(null, true);
     }
+
+    cb(new Error("Only JPG, PNG and WEBP images are allowed"));
 };
 
-// Multer configuration
 const productUpload = multer({
-    storage: storage,
-    fileFilter: fileFilter,
+    storage,
+    fileFilter,
     limits: {
         fileSize: 5 * 1024 * 1024,
         files: 30

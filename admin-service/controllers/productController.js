@@ -3,48 +3,112 @@ const db = require("../config/db");
 const fs = require("fs");
 const path = require("path");
 
-// ========================================
+// ------------------------------------
+// HELPERS
+// ------------------------------------
+
+const parseJSON = (value, fallback = []) => {
+    if (!value) return fallback;
+
+    if (typeof value === "object") {
+        return value;
+    }
+
+    try {
+        return JSON.parse(value);
+    } catch (error) {
+        return fallback;
+    }
+};
+
+const isTrue = (value) => {
+    return value === true || value === 1 || value === "1" || value === "true";
+};
+
+const getFilePath = (file) => {
+    if (!file) return null;
+
+    // Store path relative to the public uploads directory
+    const folder = path.basename(path.dirname(file.path));
+    return `/uploads/${folder}/${file.filename}`;
+};
+
+const getFilesByField = (files, fieldName) => {
+    return (files || []).filter((file) => file.fieldname === fieldName);
+};
+
+const getAttributeValueId = async (
+    connection,
+    attributeName,
+    attributeValue
+) => {
+    if (!attributeName || !attributeValue) return null;
+
+    const [rows] = await connection.execute(
+        `SELECT av.id
+         FROM attributes a
+         INNER JOIN attribute_values av
+             ON av.attribute_id = a.id
+         WHERE LOWER(a.name) = LOWER(?)
+           AND LOWER(av.value) = LOWER(?)
+           AND a.status = 1
+           AND av.status = 1
+         LIMIT 1`,
+        [String(attributeName).trim(), String(attributeValue).trim()]
+    );
+
+    return rows.length ? rows[0].id : null;
+};
+
+// ------------------------------------
 // GET ATTRIBUTES WITH VALUES
-// ========================================
+// GET /api/admin/getattributes
+// ------------------------------------
+
 const getAttributes = async (req, res) => {
     try {
-        const [attributes] = await db.query(`
-            SELECT
-                a.id AS attribute_id,
-                a.name AS attribute_name,
+        const [attributes] = await db.execute(
+            `SELECT
+                a.id,
+                a.name,
                 av.id AS value_id,
-                av.value AS attribute_value
-            FROM attributes a
-            LEFT JOIN attribute_values av
-                ON a.id = av.attribute_id
+                av.value
+             FROM attributes a
+             LEFT JOIN attribute_values av
+                ON av.attribute_id = a.id
                 AND av.status = 1
-            WHERE a.status = 1
-            ORDER BY a.name ASC, av.value ASC
-        `);
+             WHERE a.status = 1
+             ORDER BY a.id, av.id`
+        );
 
-        const formattedAttributes = {};
+        const result = [];
 
-        attributes.forEach((row) => {
-            if (!formattedAttributes[row.attribute_id]) {
-                formattedAttributes[row.attribute_id] = {
-                    id: row.attribute_id,
-                    name: row.attribute_name,
+        for (const row of attributes) {
+            let attribute = result.find(
+                (item) => item.id === row.id
+            );
+
+            if (!attribute) {
+                attribute = {
+                    id: row.id,
+                    name: row.name,
                     values: []
                 };
+
+                result.push(attribute);
             }
 
-            if (row.value_id !== null) {
-                formattedAttributes[row.attribute_id].values.push({
+            if (row.value_id) {
+                attribute.values.push({
                     id: row.value_id,
-                    value: row.attribute_value
+                    value: row.value
                 });
             }
-        });
+        }
 
         return res.status(200).json({
             success: true,
-            message: "Attributes fetched successfully",
-            attributes: Object.values(formattedAttributes)
+            attributes: result
         });
 
     } catch (error) {
@@ -52,139 +116,245 @@ const getAttributes = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Failed to fetch attributes"
+            message: "Unable to fetch attributes"
         });
     }
 };
 
-
-// ========================================
+// ------------------------------------
 // ADD PRODUCT
-// ========================================
+// POST /api/admin/addproduct
+// ------------------------------------
+
 const addProduct = async (req, res) => {
     let connection;
-    let uploadedFiles = req.files || [];
+    let transactionStarted = false;
 
     try {
+        connection = await db.getConnection();
+
+        const files = req.files || [];
+
+        // ------------------------------------
+        // BASIC PRODUCT DATA
+        // ------------------------------------
+
         const {
             name,
             slug,
             category_id,
             description,
+            status,
+            is_featured,
+            has_variants,
+            variation_type,
             price,
-            variations
+            discount_price,
+            stock_quantity
         } = req.body;
 
-        // Basic validation
-        if (
-            !name ||
-            !slug ||
-            !category_id ||
-            !description ||
-            price === undefined ||
-            price === ""
-        ) {
+        if (!name || !slug || !category_id || !description) {
             return res.status(400).json({
                 success: false,
-                message: "Please fill all required product fields"
+                message: "Name, slug, category and description are required"
             });
         }
 
-        if (Number(price) < 0 || !Number.isFinite(Number(price))) {
+        const hasVariants = isTrue(has_variants);
+
+        const productAttributes = parseJSON(
+            req.body.attributes,
+            {}
+        );
+
+        const productImageUrls = parseJSON(
+            req.body.product_image_urls,
+            []
+        );
+
+        const variations = parseJSON(
+            req.body.variations,
+            []
+        );
+
+        if (hasVariants && (!Array.isArray(variations) || variations.length === 0)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid product price"
+                message: "Please add at least one product variation"
             });
         }
 
-        // Parse variations JSON
-        let variationData = [];
-
-        if (variations) {
-            try {
-                variationData = JSON.parse(variations);
-            } catch (error) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid variations JSON format"
-                });
-            }
-        }
-
-        if (!Array.isArray(variationData)) {
+        if (!hasVariants && (price === undefined || price === "")) {
             return res.status(400).json({
                 success: false,
-                message: "Variations must be an array"
+                message: "Product price is required"
             });
         }
 
-        // Main product image
-        const mainImageFile = uploadedFiles.find(
-            file => file.fieldname === "main_image"
+        // ------------------------------------
+        // PRODUCT IMAGES
+        // ------------------------------------
+
+        const mainImageFile = getFilesByField(
+            files,
+            "main_image"
+        )[0];
+
+        const productImageFiles = getFilesByField(
+            files,
+            "product_images"
         );
 
         const mainImage = mainImageFile
-            ? `uploads/products/${mainImageFile.filename}`
-            : null;
+            ? getFilePath(mainImageFile)
+            : productImageFiles.length
+                ? getFilePath(productImageFiles[0])
+                : null;
 
-        connection = await db.getConnection();
+        // ------------------------------------
+        // VARIABLE PRODUCT PARENT PRICE
+        // products.price IS NOT NULL
+        // ------------------------------------
+
+        let parentPrice = price || 0;
+        let parentDiscountPrice = discount_price || null;
+        let parentStock = stock_quantity || 0;
+
+        if (hasVariants && variations.length > 0) {
+            parentPrice = variations[0].price || 0;
+            parentDiscountPrice =
+                variations[0].discount_price || null;
+
+            parentStock = variations.reduce(
+                (total, variation) =>
+                    total + Number(variation.stock_quantity || 0),
+                0
+            );
+        }
+
+        // ------------------------------------
+        // START TRANSACTION
+        // ------------------------------------
 
         await connection.beginTransaction();
+        transactionStarted = true;
 
-        // ========================================
+        // ------------------------------------
         // INSERT PRODUCT
-        // ========================================
-        const [productResult] = await connection.query(
-            `
-            INSERT INTO products
+        // ------------------------------------
+
+        const [productResult] = await connection.execute(
+            `INSERT INTO products
             (
                 category_id,
                 name,
                 slug,
                 description,
                 image,
-                price
+                price,
+                discount_price,
+                status,
+                is_featured,
+                attributes,
+                has_variants,
+                stock_quantity,
+                variation_type
             )
-            VALUES (?, ?, ?, ?, ?, ?)
-            `,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 category_id,
                 name,
                 slug,
                 description,
                 mainImage,
-                price
+                parentPrice,
+                parentDiscountPrice,
+                status === "inactive" ? "inactive" : "active",
+                isTrue(is_featured) ? 1 : 0,
+                JSON.stringify(productAttributes),
+                hasVariants ? 1 : 0,
+                parentStock,
+                hasVariants ? (variation_type || null) : null
             ]
         );
 
         const productId = productResult.insertId;
 
-        // ========================================
-        // INSERT VARIATIONS
-        // ========================================
-        for (let i = 0; i < variationData.length; i++) {
-            const variation = variationData[i];
+        // ------------------------------------
+        // INSERT PRODUCT IMAGES
+        // ------------------------------------
 
-            const variationPrice =
-                variation.price !== undefined && variation.price !== ""
-                    ? variation.price
-                    : price;
+        const allProductImages = [];
 
-            const discountPrice =
-                variation.discount_price !== undefined &&
-                variation.discount_price !== ""
-                    ? variation.discount_price
-                    : null;
+        // Main image first
+        if (mainImage) {
+            allProductImages.push(mainImage);
+        }
 
-            const quantity =
-                variation.quantity !== undefined &&
-                variation.quantity !== ""
-                    ? variation.quantity
-                    : 0;
+        // Other local product images
+        productImageFiles.forEach((file) => {
+            const imagePath = getFilePath(file);
 
-            const [variationResult] = await connection.query(
-                `
-                INSERT INTO product_variations
+            if (imagePath && !allProductImages.includes(imagePath)) {
+                allProductImages.push(imagePath);
+            }
+        });
+
+        // Product image URLs
+        if (Array.isArray(productImageUrls)) {
+            productImageUrls.forEach((url) => {
+                if (
+                    typeof url === "string" &&
+                    url.trim() &&
+                    !allProductImages.includes(url.trim())
+                ) {
+                    allProductImages.push(url.trim());
+                }
+            });
+        }
+
+        for (let i = 0; i < allProductImages.length; i++) {
+            await connection.execute(
+                `INSERT INTO product_images
+                (product_id, image, is_primary, sort_order)
+                VALUES (?, ?, ?, ?)`,
+                [
+                    productId,
+                    allProductImages[i],
+                    i === 0 ? 1 : 0,
+                    i
+                ]
+            );
+        }
+
+        // ------------------------------------
+        // SIMPLE PRODUCT COMPLETE
+        // ------------------------------------
+
+        if (!hasVariants) {
+            await connection.commit();
+            transactionStarted = false;
+
+            return res.status(201).json({
+                success: true,
+                message: "Product added successfully",
+                product_id: productId
+            });
+        }
+
+        // ------------------------------------
+        // VARIABLE PRODUCT
+        // ------------------------------------
+
+        for (let index = 0; index < variations.length; index++) {
+            const variation = variations[index];
+
+            // ------------------------------------
+            // INSERT VARIANT
+            // ------------------------------------
+
+            const [variantResult] = await connection.execute(
+                `INSERT INTO product_variants
                 (
                     product_id,
                     price,
@@ -192,214 +362,190 @@ const addProduct = async (req, res) => {
                     stock_quantity,
                     status
                 )
-                VALUES (?, ?, ?, ?, 'active')
-                `,
+                VALUES (?, ?, ?, ?, ?)`,
                 [
                     productId,
-                    variationPrice,
-                    discountPrice,
-                    quantity
+                    variation.price || 0,
+                    variation.discount_price || null,
+                    variation.stock_quantity || 0,
+                    "active"
                 ]
             );
 
-            const variationId = variationResult.insertId;
+            const variantId = variantResult.insertId;
 
-            // ========================================
-            // SIZE / COLOR ATTRIBUTES
-            // ========================================
-            const variationAttributes = [];
+            // ------------------------------------
+            // VARIANT ATTRIBUTES
+            // ------------------------------------
+
+            const variantAttributes = {
+                ...(variation.attributes || {})
+            };
+
+            // Support Color and Size fields separately
+            if (variation.color) {
+                variantAttributes.Color = variation.color;
+            }
 
             if (variation.size) {
-                variationAttributes.push({
-                    name: "Size",
-                    value: variation.size
-                });
+                variantAttributes.Size = variation.size;
             }
 
-            if (variation.color) {
-                variationAttributes.push({
-                    name: "Color",
-                    value: variation.color
-                });
-            }
+            for (const [attributeName, attributeValue] of Object.entries(
+                variantAttributes
+            )) {
+                if (!attributeValue) continue;
 
-            // Optional extra attributes JSON
-            if (variation.attributes) {
-                let extraAttributes = variation.attributes;
+                const values = Array.isArray(attributeValue)
+                    ? attributeValue
+                    : [attributeValue];
 
-                if (typeof extraAttributes === "string") {
-                    try {
-                        extraAttributes = JSON.parse(extraAttributes);
-                    } catch (error) {
-                        extraAttributes = [];
+                for (const value of values) {
+                    const attributeValueId = await getAttributeValueId(
+                        connection,
+                        attributeName,
+                        value
+                    );
+
+                    if (!attributeValueId) {
+                        console.warn(
+                            `Attribute value not found: ${attributeName} = ${value}`
+                        );
+                        continue;
                     }
-                }
 
-                if (Array.isArray(extraAttributes)) {
-                    extraAttributes.forEach(attribute => {
-                        if (attribute.name && attribute.value) {
-                            variationAttributes.push({
-                                name: attribute.name,
-                                value: attribute.value
-                            });
-                        }
-                    });
-                }
-            }
+                    const [attributeRows] = await connection.execute(
+                        `SELECT id
+                         FROM attributes
+                         WHERE LOWER(name) = LOWER(?)
+                         LIMIT 1`,
+                        [attributeName]
+                    );
 
-            // Save each attribute mapping
-            for (const attribute of variationAttributes) {
-                const [attributeRows] = await connection.query(
-                    `
-                    SELECT
-                        a.id AS attribute_id,
-                        av.id AS value_id
-                    FROM attributes a
-                    INNER JOIN attribute_values av
-                        ON av.attribute_id = a.id
-                    WHERE LOWER(a.name) = LOWER(?)
-                    AND LOWER(av.value) = LOWER(?)
-                    AND a.status = 1
-                    AND av.status = 1
-                    LIMIT 1
-                    `,
-                    [
-                        attribute.name,
-                        attribute.value
-                    ]
-                );
+                    if (!attributeRows.length) continue;
 
-                if (attributeRows.length > 0) {
-                    await connection.query(
-                        `
-                        INSERT INTO product_variation_attributes
+                    await connection.execute(
+                        `INSERT INTO variant_attribute_values
                         (
                             variant_id,
                             attribute_id,
                             attribute_value_id
                         )
-                        VALUES (?, ?, ?)
-                        `,
+                        VALUES (?, ?, ?)`,
                         [
-                            variationId,
-                            attributeRows[0].attribute_id,
-                            attributeRows[0].value_id
+                            variantId,
+                            attributeRows[0].id,
+                            attributeValueId
                         ]
                     );
                 }
             }
 
-            // ========================================
-            // VARIATION LOCAL IMAGES
-            // ========================================
-            const localImages = uploadedFiles.filter(
-                file => file.fieldname === `variation_images_${i}`
+            // ------------------------------------
+            // VARIANT IMAGES
+            // ------------------------------------
+
+            const variationImages = [];
+
+            // Images shared by a color group
+            if (
+                variation.image_group_index !== undefined &&
+                variation.image_group_index !== null
+            ) {
+                const groupFiles = getFilesByField(
+                    files,
+                    `color_images_${variation.image_group_index}`
+                );
+
+                groupFiles.forEach((file) => {
+                    const imagePath = getFilePath(file);
+
+                    if (imagePath) {
+                        variationImages.push(imagePath);
+                    }
+                });
+            }
+
+            // Images uploaded specifically for this variation
+            const individualFiles = getFilesByField(
+                files,
+                `variation_images_${index}`
             );
 
-            let sortOrder = 0;
+            individualFiles.forEach((file) => {
+                const imagePath = getFilePath(file);
 
-            for (const image of localImages) {
-                const imagePath = `uploads/variations/${image.filename}`;
+                if (imagePath) {
+                    variationImages.push(imagePath);
+                }
+            });
 
-                await connection.query(
-                    `
-                    INSERT INTO product_variation_images
+            // URLs supplied for this variation
+            if (Array.isArray(variation.imageUrls)) {
+                variation.imageUrls.forEach((url) => {
+                    if (typeof url === "string" && url.trim()) {
+                        variationImages.push(url.trim());
+                    }
+                });
+            }
+
+            // Also support a variation.images URL array
+            if (Array.isArray(variation.images)) {
+                variation.images.forEach((url) => {
+                    if (typeof url === "string" && url.trim()) {
+                        variationImages.push(url.trim());
+                    }
+                });
+            }
+
+            // Remove duplicate image paths
+            const uniqueVariationImages = [
+                ...new Set(variationImages)
+            ];
+
+            for (
+                let imageIndex = 0;
+                imageIndex < uniqueVariationImages.length;
+                imageIndex++
+            ) {
+                await connection.execute(
+                    `INSERT INTO variant_images
                     (
                         variant_id,
                         image,
                         is_primary,
                         sort_order
                     )
-                    VALUES (?, ?, ?, ?)
-                    `,
+                    VALUES (?, ?, ?, ?)`,
                     [
-                        variationId,
-                        imagePath,
-                        sortOrder === 0 ? 1 : 0,
-                        sortOrder
+                        variantId,
+                        uniqueVariationImages[imageIndex],
+                        imageIndex === 0 ? 1 : 0,
+                        imageIndex
                     ]
                 );
-
-                sortOrder++;
-            }
-
-            // ========================================
-            // VARIATION IMAGE URLS
-            // ========================================
-            let imageUrls = variation.imageUrls || [];
-
-            if (typeof imageUrls === "string") {
-                try {
-                    imageUrls = JSON.parse(imageUrls);
-                } catch (error) {
-                    imageUrls = [imageUrls];
-                }
-            }
-
-            if (!Array.isArray(imageUrls)) {
-                imageUrls = [];
-            }
-
-            for (const imageUrl of imageUrls) {
-                if (!imageUrl || typeof imageUrl !== "string") {
-                    continue;
-                }
-
-                const trimmedUrl = imageUrl.trim();
-
-                if (!trimmedUrl) {
-                    continue;
-                }
-
-                // Only HTTP / HTTPS URLs are accepted
-                if (!/^https?:\/\/.+/i.test(trimmedUrl)) {
-                    continue;
-                }
-
-                await connection.query(
-                    `
-                    INSERT INTO product_variation_images
-                    (
-                        variant_id,
-                        image,
-                        is_primary,
-                        sort_order
-                    )
-                    VALUES (?, ?, ?, ?)
-                    `,
-                    [
-                        variationId,
-                        trimmedUrl,
-                        sortOrder === 0 ? 1 : 0,
-                        sortOrder
-                    ]
-                );
-
-                sortOrder++;
             }
         }
 
+        // ------------------------------------
+        // COMMIT
+        // ------------------------------------
+
         await connection.commit();
+        transactionStarted = false;
 
         return res.status(201).json({
             success: true,
-            message: "Product added successfully",
+            message: "Product and variations added successfully",
             product_id: productId
         });
 
     } catch (error) {
-        if (connection) {
+        console.error("Add Product Error:", error);
+
+        if (connection && transactionStarted) {
             await connection.rollback();
         }
-
-        // Delete uploaded files if database operation fails
-        uploadedFiles.forEach(file => {
-            if (file.path && fs.existsSync(file.path)) {
-                fs.unlinkSync(file.path);
-            }
-        });
-
-        console.error("Add Product Error:", error);
 
         return res.status(500).json({
             success: false,
@@ -414,10 +560,6 @@ const addProduct = async (req, res) => {
     }
 };
 
-
-// ========================================
-// EXPORT FUNCTIONS
-// ========================================
 module.exports = {
     getAttributes,
     addProduct

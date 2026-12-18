@@ -1,5 +1,5 @@
 
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -10,10 +10,17 @@ const {
     addProduct
 } = require("../controllers/productController");
 
-// GET ATTRIBUTES
-router.get("/getattributes", authMiddleware, getAttributes);
+router.get(
+    "/getattributes",
+    authMiddleware,
+    getAttributes
+);
 
-// ADD PRODUCT
-router.post("/addproduct", authMiddleware, productUpload.any(), addProduct);
+router.post(
+    "/addproduct",
+    authMiddleware,
+    productUpload.any(),
+    addProduct
+);
 
 module.exports = router;
