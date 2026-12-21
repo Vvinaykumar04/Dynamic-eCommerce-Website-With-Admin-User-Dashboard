@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "https://dynamic-e-commerce-website-with-adm.vercel.app/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://dynamic-e-commerce-website-with-adm.vercel.app/admin/:path*"
+    }
+  ]
+}
