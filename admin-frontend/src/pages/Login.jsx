@@ -45,7 +45,7 @@ function Login() {
             );
 
             // Dashboard par redirect
-            navigate('/dashboard');
+            navigate('/admin/dashboard');
 
         } catch (error) {
             setError(
