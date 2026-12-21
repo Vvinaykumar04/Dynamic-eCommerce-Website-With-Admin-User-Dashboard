@@ -1,7 +1,10 @@
-const API_URL = 'http://localhost:5001/api/admin';
+
+import API_URL from '../config/api';
+
+const ADMIN_API = `${API_URL}/api/admin`;
 
 export const loginAdmin = async (email, password) => {
-    const response = await fetch(`${API_URL}/login`, {
+    const response = await fetch(`${ADMIN_API}/login`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
