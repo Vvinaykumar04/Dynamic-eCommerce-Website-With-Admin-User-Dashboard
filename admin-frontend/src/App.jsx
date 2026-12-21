@@ -14,8 +14,8 @@ import AddProducts from './pages/AddProducts';
 function App() {
     return (
         <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Navigate to="/admin/login" replace />} />
+            <Route path="/admin/login" element={<Login />} />
             <Route path="/dashboard" element={ <ProtectedRoute> <Dashboard /> </ProtectedRoute>} />
             {/* <Route path='/admin/profile' element={<Profile />}></Route> */}
             <Route path="/admin/products" element={ <Products />} />
