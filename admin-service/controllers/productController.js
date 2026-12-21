@@ -560,7 +560,223 @@ const addProduct = async (req, res) => {
     }
 };
 
+// GET PRODUCTS
+
+const getProducts = async (req, res) => {
+    try {
+        // ------------------------------------
+        // FETCH PRODUCTS + CATEGORY
+        // ------------------------------------
+
+        const [products] = await db.execute(
+            `SELECT
+                p.id,
+                p.name,
+                p.slug,
+                p.category_id,
+                c.name AS category,
+                p.description,
+                p.image,
+                p.price,
+                p.discount_price,
+                p.status,
+                p.is_featured,
+                p.attributes,
+                p.has_variants,
+                p.stock_quantity,
+                p.variation_type,
+                p.created_at,
+                p.updated_at
+            FROM products p
+            LEFT JOIN categories c
+                ON c.id = p.category_id
+            ORDER BY p.id DESC`
+        );
+
+        // ------------------------------------
+        // FETCH PRODUCT IMAGES
+        // ------------------------------------
+
+        const [productImages] = await db.execute(
+            `SELECT
+                id,
+                product_id,
+                image,
+                is_primary,
+                sort_order
+            FROM product_images
+            ORDER BY product_id, sort_order`
+        );
+
+        // ------------------------------------
+        // FETCH PRODUCT VARIANTS
+        // ------------------------------------
+
+        const [variants] = await db.execute(
+            `SELECT
+                pv.id,
+                pv.product_id,
+                pv.price,
+                pv.discount_price,
+                pv.stock_quantity,
+                pv.status
+            FROM product_variants pv
+            ORDER BY pv.product_id, pv.id`
+        );
+
+        // ------------------------------------
+        // FETCH VARIANT ATTRIBUTES
+        // ------------------------------------
+
+        const [variantAttributes] = await db.execute(
+            `SELECT
+                vav.variant_id,
+                a.id AS attribute_id,
+                a.name AS attribute_name,
+                av.id AS attribute_value_id,
+                av.value AS attribute_value
+            FROM variant_attribute_values vav
+            INNER JOIN attributes a
+                ON a.id = vav.attribute_id
+            INNER JOIN attribute_values av
+                ON av.id = vav.attribute_value_id
+            ORDER BY vav.variant_id, a.id`
+        );
+
+        // ------------------------------------
+        // FETCH VARIANT IMAGES
+        // ------------------------------------
+
+        const [variantImages] = await db.execute(
+            `SELECT
+                vi.id,
+                vi.variant_id,
+                vi.image,
+                vi.is_primary,
+                vi.sort_order
+            FROM variant_images vi
+            ORDER BY vi.variant_id, vi.sort_order`
+        );
+
+        // ------------------------------------
+        // MAP PRODUCT IMAGES
+        // ------------------------------------
+
+        const productImageMap = {};
+
+        productImages.forEach((image) => {
+            if (!productImageMap[image.product_id]) {
+                productImageMap[image.product_id] = [];
+            }
+
+            productImageMap[image.product_id].push(image);
+        });
+
+        // ------------------------------------
+        // MAP VARIANT ATTRIBUTES
+        // ------------------------------------
+
+        const variantAttributeMap = {};
+
+        variantAttributes.forEach((attribute) => {
+            if (!variantAttributeMap[attribute.variant_id]) {
+                variantAttributeMap[attribute.variant_id] = {};
+            }
+
+            variantAttributeMap[attribute.variant_id][
+                attribute.attribute_name
+            ] = {
+                id: attribute.attribute_value_id,
+                value: attribute.attribute_value
+            };
+        });
+
+        // ------------------------------------
+        // MAP VARIANT IMAGES
+        // ------------------------------------
+
+        const variantImageMap = {};
+
+        variantImages.forEach((image) => {
+            if (!variantImageMap[image.variant_id]) {
+                variantImageMap[image.variant_id] = [];
+            }
+
+            variantImageMap[image.variant_id].push(image);
+        });
+
+        // ------------------------------------
+        // MAP VARIANTS TO PRODUCTS
+        // ------------------------------------
+
+        const variantMap = {};
+
+        variants.forEach((variant) => {
+            if (!variantMap[variant.product_id]) {
+                variantMap[variant.product_id] = [];
+            }
+
+            variantMap[variant.product_id].push({
+                id: variant.id,
+                price: Number(variant.price),
+                discount_price: variant.discount_price
+                    ? Number(variant.discount_price)
+                    : null,
+                stock_quantity: Number(variant.stock_quantity),
+                status: variant.status,
+                attributes: variantAttributeMap[variant.id] || {},
+                images: variantImageMap[variant.id] || []
+            });
+        });
+
+        // ------------------------------------
+        // FINAL PRODUCT RESPONSE
+        // ------------------------------------
+
+        const result = products.map((product) => ({
+            ...product,
+
+            price: Number(product.price),
+
+            discount_price: product.discount_price
+                ? Number(product.discount_price)
+                : null,
+
+            stock_quantity: Number(product.stock_quantity),
+
+            is_featured: Boolean(product.is_featured),
+
+            has_variants: Boolean(product.has_variants),
+
+            attributes: parseJSON(product.attributes, {}),
+
+            images: productImageMap[product.id] || [],
+
+            variants: variantMap[product.id] || []
+        }));
+
+        return res.status(200).json({
+            success: true,
+            message: "Products fetched successfully",
+            total: result.length,
+            products: result
+        });
+
+    } catch (error) {
+        console.error("Get Products Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch products",
+            error: error.message
+        });
+    }
+};
+
+
+
 module.exports = {
     getAttributes,
-    addProduct
+    addProduct,
+    getProducts
 };

@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Sidebar from "../components/Sidebar";
 import './Dashboard.css';
 import './Products.css';
 
@@ -25,8 +26,9 @@ const emptyForm = {
 };
 
 function Products() {
-    const navigate = useNavigate();
 
+    const navigate = useNavigate();
+    const closeSidebar = () => { setSidebarOpen(false); };
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [products, setProducts] = useState(initialProducts);
     const [search, setSearch] = useState('');
@@ -38,7 +40,7 @@ function Products() {
     const [formError, setFormError] = useState('');
     const [deleteId, setDeleteId] = useState(null);
 
-    const closeSidebar = () => setSidebarOpen(false);
+
 
     const filteredProducts = products.filter(product => {
         const matchesSearch =
@@ -133,57 +135,10 @@ function Products() {
         <div className="dashboard-layout products-layout">
 
             {/* Sidebar */}
-            <aside className={`dashboard-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-                <div className="dashboard-brand">
-                    <div className="dashboard-brand-icon">D</div>
-                    <span>ADMIN<span className="brand-highlight">PANEL</span></span>
-                </div>
-
-                <p className="sidebar-label">MAIN MENU</p>
-
-                <nav className="sidebar-navigation">
-                    <a href="/dashboard" className="sidebar-link" onClick={closeSidebar}>
-                        <span>▦</span> Dashboard
-                    </a>
-                    <a href="/admin/users" className="sidebar-link" onClick={closeSidebar}>
-                        <span>♙</span> Users
-                    </a>
-                    <a href="/admin/products" className="sidebar-link active" onClick={closeSidebar}>
-                        <span>◇</span> Products
-                    </a>
-                    <a href="/admin/orders" className="sidebar-link" onClick={closeSidebar}>
-                        <span>▣</span> Orders
-                    </a>
-                    <a href="/admin/analytics" className="sidebar-link" onClick={closeSidebar}>
-                        <span>▤</span> Analytics
-                    </a>
-                </nav>
-
-                <p className="sidebar-label sidebar-label-spaced">PREFERENCES</p>
-
-                <nav className="sidebar-navigation">
-                    <a href="/admin/settings" className="sidebar-link" onClick={closeSidebar}>
-                        <span>⚙</span> Settings
-                    </a>
-                </nav>
-
-                <div className="sidebar-bottom">
-                    <div className="sidebar-user">
-                        <div className="user-avatar">SA</div>
-                        <div>
-                            <strong>Super Admin</strong>
-                            <small>Administrator</small>
-                        </div>
-                    </div>
-                    <button className="products-logout" onClick={handleLogout}>
-                        ↪ Logout
-                    </button>
-                </div>
-            </aside>
-
-            {sidebarOpen && (
-                <div className="sidebar-overlay" onClick={closeSidebar}></div>
-            )}
+            <Sidebar
+                isOpen={sidebarOpen}
+                onClose={closeSidebar}
+            />
 
             {/* Main */}
             <main className="dashboard-main">
